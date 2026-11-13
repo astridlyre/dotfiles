@@ -75,7 +75,7 @@ local function resolve_tsc(root)
     else
     end
   end
-  return (found or "tsgo")
+  return (found or "~/.npm-global/bin/tsc")
 end
 local function tsc_cmd(dispatchers, config)
   local function _12_()

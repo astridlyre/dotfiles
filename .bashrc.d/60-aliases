@@ -73,13 +73,12 @@ alias brepl="rlwrap bb socket-repl 1666"
 alias pandock='docker run --rm -v "$(pwd):/data" -u $(id -u):$(id -g) pandoc/extra'
 alias stripe="docker run --rm -it -v stripe-config://root/.config/stripe/ -v stripe-gpg://root/.gnupg/ -v stripe-pass://root/.password-store/ stripe-cli"
 
-alias proddb='ssh -i "~/.ssh/st-prod-1.pem" -L 3308:st-prod-1-us-west-1.cluster-cz4qc0ygmyrt.us-west-1.rds.amazonaws.com:3306 ec2-user@ec2-52-53-72-199.us-west-1.compute.amazonaws.com -N'
-alias proddb2='ssh -v -i "~/.ssh/st-prod-1.pem" -L 3308:st-prod-1-us-west-1.cluster-cz4qc0ygmyrt.us-west-1.rds.amazonaws.com:3306 ubuntu@ec2-54-177-172-105.us-west-1.compute.amazonaws.com -N'
-alias stagingdb='ssh -i "~/.ssh/st-staging-1.pem" -L 3307:st-staging-1-us-west-1.cluster-cb4uoooy6nqd.us-west-1.rds.amazonaws.com:3306 ec2-user@ec2-204-236-166-169.us-west-1.compute.amazonaws.com -N'
+alias proddb='cd $HOME/projects/streamily-aws-cdk && just db-tunnel prod'
+alias stagingdb='cd $HOME/projects/streamily-aws-cdk && just db-tunnel staging'
 
 alias prodredis='ssh -v -i "~/.ssh/st-prod-1.pem" -L 6379:ec-st-prod-1-us-west-1.jnv1yn.clustercfg.usw1.cache.amazonaws.com:6379 ubuntu@ec2-54-177-172-105.us-west-1.compute.amazonaws.com -N'
 
-alias stagingredis='ssh -v -i "~/.ssh/st-staging-1.pem" -L 6379:ec-st-staging-1-us-west-1.ctek8e.clustercfg.usw1.cache.amazonaws.com:6379 ec2-user@ec2-204-236-166-169.us-west-1.compute.amazonaws.com -N'
+alias stagingredis='cd $HOME/projects/streamily-aws-cdk/devops/cdk && aws sso login --sso-session streamily && AWS_PROFILE=streamily-staging just redis-tunnel staging'
 
 alias redis-cli="docker run -it --network host --rm redis redis-cli"
 
@@ -92,6 +91,4 @@ alias el="iamb"
 alias battery='upower -i /org/freedesktop/UPower/devices/battery_BAT1'
 alias h="hledger"
 
-alias staginges='ssh -v -i "~/.ssh/st-staging-1.pem" -L 5000:vpc-streamily-staging-1-doz2lorwocyq2mlzhdvqfxbube.us-west-1.es.amazonaws.com:443 ec2-user@ec2-204-236-166-169.us-west-1.compute.amazonaws.com -N'
-
-alias timelog='hledger -f ~/Documents/finance/time.journal add'
+alias timelog='hledger -f ~/Documents/finance/hours/time.journal add'

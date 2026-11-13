@@ -30,5 +30,7 @@ tags.temp
 .bin/tailwindcss
 .bin/aws
 .bin/aws_completer
+.bin/savvycan
+.bin/stemdeck
 .clj-kondo/
 .lsp

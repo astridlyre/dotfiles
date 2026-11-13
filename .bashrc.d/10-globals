@@ -100,7 +100,7 @@ export DOCKER_BUILDKIT=1
 
 # pnpm
 export PNPM_HOME="$HOME/.local/share/pnpm"
-export PATH="$PNPM_HOME:$PATH"
+export PATH="$PNPM_HOME/bin:$PATH"
 export PATH="$HOME/.npm-global/bin:$PATH"
 # pnpm end
 

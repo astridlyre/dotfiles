@@ -65,14 +65,14 @@
   (. tsc-major-cache bin))
 
 (fn resolve-tsc [root]
-  "Nearest tsc that speaks --lsp, falling back to mason's tsgo."
+  "Nearest tsc that speaks --lsp, falling back to global tsc"
   (var found nil)
   (each [_ bin (ipairs (if root
                            [(vim.fs.joinpath root :node_modules/.bin/tsc) :tsc]
                            [:tsc])) &until found]
     (when (and (= 1 (vim.fn.executable bin)) (>= (tsc-major bin) 7))
       (set found bin)))
-  (or found :tsgo))
+  (or found "~/.npm-global/bin/tsc"))
 
 (fn tsc-cmd [dispatchers config]
   (vim.lsp.rpc.start [(resolve-tsc (?. config :root_dir)) :--lsp :--stdio]
