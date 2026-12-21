@@ -1,19 +1,18 @@
 configuration{
     modi: "run,drun,window";
-    icon-theme: "Oranchelo";
-    show-icons: true;
+    show-icons: false;
     terminal: "foot";
     drun-display-format: "{icon} {name}";
     location: 0;
     disable-history: false;
     hide-scrollbar: true;
-    display-drun: "   Apps ";
-    display-run: "   Run ";
-    display-window: " 﩯  Window";
-    display-Network: " 󰤨  Network";
+    display-drun: "apps ";
+    display-run: "run ";
+    display-window: "window";
+    display-Network: "network";
     sidebar-mode: true;
 	kb-cancel: "Escape,Control+c";
 	kb-secondary-copy: "";
 }
 
-@theme "catppuccin-mocha"
+@theme "deepwhite.rasi"

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Close any open rofi, wait (up to 1 s) for it to exit, then start rofi with these arguments.
+pkill -x rofi
+for _ in $(seq 50); do
+        pgrep -x rofi >/dev/null || break
+        sleep 0.02
+done
+exec rofi "$@"
