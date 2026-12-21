@@ -129,69 +129,69 @@ return {
 			})
 		end,
 	},
-	{
-		"https://codeberg.org/MrReason/tidal.nvim",
-		opts = {
-			--- Configure TidalLaunch command
-			boot = {
-				tidal = {
-					--- Command to launch ghci with tidal installation
-					cmd = "ghci",
-					args = {
-						"-v0",
-					},
-					--- Tidal boot file path
-					file = "/home/ml/.local/share/nvim/lazy/tidal.nvim/bootfiles/BootTidal.hs",
-					enabled = true,
-					highlight = {
-						styles = {
-							osc = {
-								ip = "127.0.0.1",
-								port = 3335,
-							},
-							-- [Tidal ID] -> hl style
-							custom = {
-								["drums"] = { bg = "#e7b9ed", foreground = "#000000" },
-								["2"] = { bg = "#b9edc7", foreground = "#000000" },
-							},
-							global = { baseName = "CodeHighlight", style = { bg = "#7eaefc", foreground = "#000000" } },
-						},
-						events = {
-							osc = {
-								ip = "127.0.0.1",
-								port = 6013,
-							},
-						},
-						fps = 30,
-					},
-				},
-				split = "v",
-			},
-			--- Default keymaps
-			--- Set to false to disable all default mappings
-			--- @type table | nil
-			mappings = {
-				send_line = { mode = { "i", "n" }, key = "<localleader>sl" },
-				send_visual = { mode = { "x" }, key = "<localleader>sv" },
-				send_block = { mode = { "i", "n", "x" }, key = "<localleader>sb" },
-				send_node = { mode = "n", key = "<localleader>sn" },
-				send_silence = { mode = "n", key = "<localleader>ss" },
-				send_hush = { mode = "n", key = "<localleader>sh" },
-			},
-			---- Configure highlight applied to selections sent to tidal interpreter
-			selection_highlight = {
-				--- Highlight definition table
-				--- see ':h nvim_set_hl' for details
-				--- @type vim.api.keyset.highlight
-				highlight = { link = "IncSearch" },
-				--- Duration to apply the highlight for
-				timeout = 150,
-			},
-		},
-		-- Recommended: Install TreeSitter parsers for Haskell
-		dependencies = {
-			"nvim-treesitter/nvim-treesitter",
-			opts = { ensure_installed = { "haskell" } },
-		},
-	}
+	-- {
+	-- 	"https://codeberg.org/MrReason/tidal.nvim",
+	-- 	opts = {
+	-- 		--- Configure TidalLaunch command
+	-- 		boot = {
+	-- 			tidal = {
+	-- 				--- Command to launch ghci with tidal installation
+	-- 				cmd = "ghci",
+	-- 				args = {
+	-- 					"-v0",
+	-- 				},
+	-- 				--- Tidal boot file path
+	-- 				file = "/home/ml/.local/share/nvim/lazy/tidal.nvim/bootfiles/BootTidal.hs",
+	-- 				enabled = true,
+	-- 				highlight = {
+	-- 					styles = {
+	-- 						osc = {
+	-- 							ip = "127.0.0.1",
+	-- 							port = 3335,
+	-- 						},
+	-- 						-- [Tidal ID] -> hl style
+	-- 						custom = {
+	-- 							["drums"] = { bg = "#e7b9ed", foreground = "#000000" },
+	-- 							["2"] = { bg = "#b9edc7", foreground = "#000000" },
+	-- 						},
+	-- 						global = { baseName = "CodeHighlight", style = { bg = "#7eaefc", foreground = "#000000" } },
+	-- 					},
+	-- 					events = {
+	-- 						osc = {
+	-- 							ip = "127.0.0.1",
+	-- 							port = 6013,
+	-- 						},
+	-- 					},
+	-- 					fps = 30,
+	-- 				},
+	-- 			},
+	-- 			split = "v",
+	-- 		},
+	-- 		--- Default keymaps
+	-- 		--- Set to false to disable all default mappings
+	-- 		--- @type table | nil
+	-- 		mappings = {
+	-- 			send_line = { mode = { "i", "n" }, key = "<localleader>sl" },
+	-- 			send_visual = { mode = { "x" }, key = "<localleader>sv" },
+	-- 			send_block = { mode = { "i", "n", "x" }, key = "<localleader>sb" },
+	-- 			send_node = { mode = "n", key = "<localleader>sn" },
+	-- 			send_silence = { mode = "n", key = "<localleader>ss" },
+	-- 			send_hush = { mode = "n", key = "<localleader>sh" },
+	-- 		},
+	-- 		---- Configure highlight applied to selections sent to tidal interpreter
+	-- 		selection_highlight = {
+	-- 			--- Highlight definition table
+	-- 			--- see ':h nvim_set_hl' for details
+	-- 			--- @type vim.api.keyset.highlight
+	-- 			highlight = { link = "IncSearch" },
+	-- 			--- Duration to apply the highlight for
+	-- 			timeout = 150,
+	-- 		},
+	-- 	},
+	-- 	-- Recommended: Install TreeSitter parsers for Haskell
+	-- 	dependencies = {
+	-- 		"nvim-treesitter/nvim-treesitter",
+	-- 		opts = { ensure_installed = { "haskell" } },
+	-- 	},
+	-- }
 }

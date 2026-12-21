@@ -58,7 +58,7 @@ local function _11_()
 end
 with_augroup("wrap_spell", "FileType", {pattern = {"gitcommit", "markdown"}, callback = _11_})
 local function _12_()
-  return vim.hl.on_yank({higroup = "IncSearch", timeout = 200})
+  return vim.hl.hl_op({higroup = "IncSearch", timeout = 200})
 end
-with_augroup("hl_yank", "TextYankPost", {callback = _12_})
+with_augroup("hl_op", "TextYankPost", {callback = _12_})
 return with_augroup("lilypond", "BufEnter", {command = "syntax sync fromstart", pattern = {"*.ly", "*.ily", "*.tex"}})

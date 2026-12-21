@@ -39,11 +39,17 @@
         {:buffer bufnr :desc "Show line diagnostics"})
   (kmap :n :<c-j>
         (fn []
-          (vim.diagnostic.jump {:count 1 :float {:border :rounded}}))
+          (vim.diagnostic.jump {:count 1
+                                :on_jump (fn []
+                                           (vim.diagnostic.open_float nil
+                                                                      {:border :rounded}))}))
         {:buffer bufnr :desc "Go to next diagnostic"})
   (kmap :n :<c-k>
         (fn []
-          (vim.diagnostic.jump {:count -1 :float {:border :rounded}}))
+          (vim.diagnostic.jump {:count -1
+                                :on_jump (fn []
+                                           (vim.diagnostic.open_float nil
+                                                                      {:border :rounded}))}))
         {:buffer bufnr :desc "Go to previous diagnostic"}))
 
 (fn make-caps []

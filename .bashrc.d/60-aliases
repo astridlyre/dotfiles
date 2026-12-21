@@ -6,7 +6,7 @@ alias mv="mv -i"
 
 # ls replacement
 alias ls="eza -a -s type"
-alias ll="nnn -dec"
+alias ll="eza -la"
 alias t="eza -aT -s type"
 
 # cat replacement
@@ -71,7 +71,7 @@ alias st="git status"
 alias repl="clojure -M:repl/reloaded"
 alias brepl="rlwrap bb socket-repl 1666"
 alias pandock='docker run --rm -v "$(pwd):/data" -u $(id -u):$(id -g) pandoc/extra'
-alias stripe="docker run --rm -it -v stripe-config://root/.config/stripe/ -v stripe-gpg://root/.gnupg/ -v stripe-pass://root/.password-store/ stripe-cli"
+alias stripe="docker run --rm -it -v stripe-config://root/.config/stripe/ -v stripe-gpg://root/.gnupg/ -v stripe-pass://root/.password-store/ stripe/stripe-cli"
 
 alias proddb='cd $HOME/projects/streamily-aws-cdk && just db-tunnel prod'
 alias stagingdb='cd $HOME/projects/streamily-aws-cdk && just db-tunnel staging'
@@ -91,4 +91,7 @@ alias el="iamb"
 alias battery='upower -i /org/freedesktop/UPower/devices/battery_BAT1'
 alias h="hledger"
 
-alias timelog='hledger -f ~/Documents/finance/hours/time.journal add'
+alias timelog='hledger -f "${HOURS_DIR}/time.journal" add'
+alias hours='hledger -f "${HOURS_DIR}/time.journal" register -p today'
+
+alias stripe-proxy='docker run --rm -it --network streamily_public -v stripe-config:/root/.config/stripe/ -v stripe-gpg:/root/.gnupg/ -v stripe-pass:/root/.password-store/ stripe/stripe-cli listen --events payment_intent.succeeded,charge.refunded,invoice.payment_succeeded,invoice.payment_failed,customer.subscription.deleted,setup_intent.succeeded,setup_intent.setup_failed --forward-to http://app:3001/api/stripe/webhook'

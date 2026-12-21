@@ -75,22 +75,6 @@ function m() {
 		tr -d '()' | awk '{printf "%s ", $2} {print $1}' | xargs -r man
 }
 
-# nnn
-function n() {
-	if [[ -n $NNNLVL ]] && ((${NNNLVL:-0} >= 1)); then
-		echo "nnn is already running"
-		return
-	fi
-
-	export NNN_TMPFILE="$HOME/.config/nnn/.lastd"
-	nnn -dec "$@"
-
-	if [[ -f $NNN_TMPFILE ]]; then
-		. "$NNN_TMPFILE"
-		rm -f "$NNN_TMPFILE" >/dev/null
-	fi
-}
-
 function oz() {
 	zathura-sandbox "${@}" &>/dev/null &
 	disown
@@ -145,6 +129,15 @@ function awscurl() {
 		--session_token "$AWS_SESSION_TOKEN" -k \
 		-H "Host: vpc-streamily-staging-1-doz2lorwocyq2mlzhdvqfxbube.us-west-1.es.amazonaws.com" \
 		"https://localhost:5000${1}"
+}
+
+function n() {
+	local tmp cwd
+	tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+	command yazi "$@" --cwd-file="$tmp"
+	IFS= read -r -d '' cwd <"$tmp"
+	[ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd" || builtin true
+	command rm -f -- "$tmp"
 }
 
 PROMPT_COMMAND=${PROMPT_COMMAND:+${PROMPT_COMMAND%;}; }osc7_cwd
