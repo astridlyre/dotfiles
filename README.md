@@ -1,22 +1,62 @@
 # My dot files
 
-As in the Linux tradition, here are my dot files. I use bspwm and I work from the terminal.
+As in the Linux tradition, here are my dot files. I use Hyprland and I work from the terminal.
 
 ![Screen Shot One](https://raw.githubusercontent.com/astridlyre/dotfiles/master/ss1.jpg)
 
 ![Screen Shot Two](https://raw.githubusercontent.com/astridlyre/dotfiles/master/ss2.jpg)
 
-## Install script
+## Install
 
-Note: Use at your own risk. Overwrites all files with symbolic links.
+This repo is the source of truth: files in `$HOME` are links to the ones in here.
 
 ```bash
-# Clone repo
-git clone https://www.gitlab.com/ebflat9/dotfiles && cd dotfiles
+git clone https://github.com/astridlyre/dotfiles && cd dotfiles
 
-# Run Install script
-./INSTALL full
+./packages.sh install   # install the packages listed in ./installed
+./INSTALL -n full       # preview
+./INSTALL full          # link everything
 ```
+
+Nothing is overwritten. Files that are in the way move to
+`~/.local/state/dotfiles-backup`.
+
+| Command | What it does |
+| --- | --- |
+| `./INSTALL full` | link everything |
+| `./INSTALL server` | link only the shell and Neovim config |
+| `./INSTALL adopt PATH...` | move a config into the repo and link it back |
+| `./INSTALL status` | show files that aren't linked |
+| `./INSTALL etc` | copy system files to `/etc`, asking about each one |
+| `./packages.sh save` | update the package list |
+
+Some programs replace a link with a real file when they save their settings.
+`./INSTALL status` shows when that has happened, and `adopt` fixes it.
+
+## Look and feel
+
+Everything uses the same light theme, Deepwhite: dark text on `#FAF2EB`, with
+tints for state and orange for the current item. No animations, shadows or blur.
+
+## Keys
+
+`SUPER` with:
+
+| Key | Action |
+| --- | --- |
+| `h` `j` `k` `l` | focus a window (`SHIFT` swaps, `CTRL` resizes) |
+| `1` to `6`, `0` | go to a workspace (`SHIFT` moves the window there) |
+| `Return` | terminal |
+| `r` / `d` / `Tab` | run a command / open an app / find a window |
+| `b` / `e` / `n` | browser / files / network |
+| `` ` `` | scratch terminal |
+| `a` / `v` / `u` | mail / audio / Bluetooth |
+| `o` / `w` | tasks / logged hours |
+| `,` / `.` | dismiss / recall a notification |
+| `p` | screenshot of an area (`SHIFT` copies it) |
+
+In foot, `CTRL+SHIFT+h` opens the scrollback in Neovim, and `CTRL+SHIFT+g` opens
+the output of the last command.
 
 ## About me
 
@@ -26,14 +66,20 @@ cyber-security someday, if music doesn't pick up again.
 
 ## Some of the applications I am using
 
-- [neovim](https://neovim.io/) text editor
+- [Hyprland](https://hypr.land/) window manager, with hypridle and hyprlock
+- [Waybar](https://github.com/Alexays/Waybar) bar
+- [foot](https://codeberg.org/dnkl/foot) terminal emulator
 - bash
-- [wezterm](https://wezfurlong.org/wezterm/) terminal emulator
-- [bspwm](https://github.com/baskerville/bspwm) window manager
-- [polybar](https://github.com/polybar/polybar) bar
+- [Neovim](https://neovim.io/) text editor
 - [rofi](https://github.com/davatorium/rofi) window switcher / program launcher
+- [dunst](https://dunst-project.org/) notifications
+- [yazi](https://yazi-rs.github.io/) file manager, also used as the file picker
+- [aerc](https://aerc-mail.org/) mail
+- [wiremix](https://github.com/tsowell/wiremix) and [bluetui](https://github.com/pythops/bluetui) audio and Bluetooth
+- [Taskwarrior](https://taskwarrior.org/) and [hledger](https://hledger.org/) tasks and hours
 - [zathura](https://github.com/pwmt/zathura) document reader
-- [firefox](https://firefox.com/) web browser
+- [mpv](https://mpv.io/) and [imv](https://sr.ht/~exec64/imv/) video and images
+- [Firefox](https://firefox.com/) web browser
 
 ## Contact
 

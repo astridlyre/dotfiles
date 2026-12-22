@@ -35,3 +35,6 @@ tags.temp
 .clj-kondo/
 .lsp
 .npmrc
+.cache/
+prefs.js
+.bash_history

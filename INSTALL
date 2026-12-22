@@ -33,7 +33,7 @@ SERVER_FILES=(.bash_logout .bashrc .inputrc)
 
 # Never adopted, because the repo is published
 SECRET_NAMES='(^|/)(accounts\.conf|hosts\.yml|credentials[^/]*|\.npmrc|\.netrc|\.env|id_[a-z0-9]+|[^/]*\.(pem|key|kdbx|p12|pfx))$'
-SECRET_TEXT='npm_[A-Za-z0-9]{30}|gh[pousr]_[A-Za-z0-9]{30}|github_pat_|AKIA[0-9A-Z]{16}|sk_live_|BEGIN [A-Z ]*PRIVATE KEY'
+SECRET_TEXT='npm_[A-Za-z0-9]{30}|gh[pousr]_[A-Za-z0-9]{30}|github_pat_|AKIA[0-9A-Z]{16}|[sr]k_live_|(^|[^A-Za-z0-9])sk-[A-Za-z0-9_-]{20}|AIza[A-Za-z0-9_-]{35}|BEGIN [A-Z ]*PRIVATE KEY|://[^/ :@"]+:[^/ @"$]{3,}@'
 
 msg() { printf '\e[1m%s\e[0m\n' "$*"; }
 info() { printf '  %s\n' "$*"; }
