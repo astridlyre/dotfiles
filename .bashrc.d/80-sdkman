@@ -1,0 +1,13 @@
+#!/bin/bash
+# Installed SDKMAN tools are on the PATH straight away.
+# SDKMAN itself only loads the first time you run "sdk".
+for dir in "${SDKMAN_DIR}"/candidates/*/current/bin; do
+        [[ -d "${dir}" ]] && PATH="${dir}:${PATH}"
+done
+unset dir
+
+function sdk() {
+        unset -f sdk
+        source "${SDKMAN_DIR}/bin/sdkman-init.sh"
+        sdk "$@"
+}

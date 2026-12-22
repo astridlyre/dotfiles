@@ -1,0 +1,11 @@
+#!/bin/bash
+# Tell foot where prompts (A) and command output (C to D) are, using OSC 133
+function mark_output_end() {
+        printf '\e]133;D\e\\'
+}
+
+if [[ "${TERM}" == foot* ]]; then
+        PS0='\e]133;C\e\\'
+        PS1='\[\e]133;A\e\\\]'"${PS1}"
+        PROMPT_COMMAND=(mark_output_end "${PROMPT_COMMAND[@]}")
+fi

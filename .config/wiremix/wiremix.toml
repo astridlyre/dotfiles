@@ -1,0 +1,22 @@
+# Only what differs from wiremix's defaults (vim keys are already the default; ? shows help)
+theme = "deepwhite"
+
+# Deepwhite: text stays dark, tints show state, orange marks the current item
+[themes.deepwhite]
+selector = { fg = "#F27900" }
+tab = { fg = "#595855" }
+tab_selected = { fg = "#1A1918", bg = "#D4D4FA", add_modifier = "BOLD" }
+tab_marker = { fg = "#F27900" }
+list_more = { fg = "#807E79" }
+volume_empty = { fg = "#B3B1AD" }
+volume_filled = { fg = "#0000A6" }
+meter_inactive = { fg = "#B3B1AD" }
+meter_active = { fg = "#006000" }
+meter_overload = { fg = "#AA0000" }
+meter_center_inactive = { fg = "#B3B1AD" }
+meter_center_active = { fg = "#006000" }
+dropdown_border = { fg = "#B3B1AD" }
+dropdown_selected = { fg = "#1A1918", bg = "#D4D4FA" }
+dropdown_more = { fg = "#807E79" }
+help_border = { fg = "#B3B1AD" }
+help_more = { fg = "#807E79" }

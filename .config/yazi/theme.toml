@@ -1,0 +1,108 @@
+# Deepwhite for yazi — installed by apply-theme.bb
+# Deepwhite rule: text stays dark; state is shown with background tints.
+#   bg #FAF2EB  fg #1A1918  surface #E6E4DF  muted #B3B1AD  subdued #807E79
+#   tints: blue #D4D4FA  green #D4FAD4  red #FAD4D4  yellow #FAEBC8
+# Anything not set here keeps yazi's default.
+
+[mgr]
+cwd            = { fg = "#807E79" }
+find_keyword   = { fg = "#1A1918", bg = "#FAEBC8", bold = true }
+find_position  = { fg = "#807E79", italic = true }
+symlink_target = { fg = "#807E79", italic = true }
+
+# The thin bar at the left edge of marked files
+marker_copied   = { fg = "#006000", bg = "#006000" }
+marker_cut      = { fg = "#AA0000", bg = "#AA0000" }
+marker_marked   = { fg = "#0000A6", bg = "#0000A6" }
+marker_selected = { fg = "#F27900", bg = "#F27900" }
+
+count_copied   = { fg = "#1A1918", bg = "#D4FAD4" }
+count_cut      = { fg = "#1A1918", bg = "#FAD4D4" }
+count_selected = { fg = "#1A1918", bg = "#FAEBC8" }
+
+border_style  = { fg = "#B3B1AD" }
+syntect_theme = "/home/ml/.config/yazi/deepwhite.tmTheme"
+
+[tabs]
+active   = { fg = "#1A1918", bg = "#D4D4FA", bold = true }
+inactive = { fg = "#807E79", bg = "#E6E4DF" }
+
+[mode]
+normal_main = { fg = "#1A1918", bg = "#D4D4FA", bold = true }
+normal_alt  = { fg = "#1A1918", bg = "#E6E4DF" }
+select_main = { fg = "#1A1918", bg = "#FAEBC8", bold = true }
+select_alt  = { fg = "#1A1918", bg = "#E6E4DF" }
+unset_main  = { fg = "#1A1918", bg = "#FAD4D4", bold = true }
+unset_alt   = { fg = "#1A1918", bg = "#E6E4DF" }
+
+[indicator]
+parent  = { fg = "#1A1918", bg = "#E6E4DF" }
+current = { fg = "#1A1918", bg = "#D4D4FA" }
+preview = { fg = "#1A1918", bg = "#E6E4DF" }
+
+[status]
+perm_sep        = { fg = "#B3B1AD" }
+perm_type       = { fg = "#0000A6" }
+perm_read       = { fg = "#694E00" }
+perm_write      = { fg = "#AA0000" }
+perm_exec       = { fg = "#006000" }
+progress_label  = { fg = "#1A1918", bold = true }
+progress_normal = { fg = "#0000A6", bg = "#E6E4DF" }
+progress_error  = { fg = "#AA0000", bg = "#E6E4DF" }
+
+[which]
+border          = { fg = "#B3B1AD" }
+mask            = { bg = "#FAF2EB" }
+cand            = { fg = "#0000A6", bold = true }
+rest            = { fg = "#807E79" }
+desc            = { fg = "#1A1918" }
+separator_style = { fg = "#B3B1AD" }
+
+[confirm]
+border  = { fg = "#B3B1AD" }
+title   = { fg = "#1A1918", bold = true }
+btn_yes = { fg = "#1A1918", bg = "#D4D4FA" }
+
+[spot]
+border   = { fg = "#B3B1AD" }
+title    = { fg = "#1A1918", bold = true }
+tbl_col  = { fg = "#0000A6" }
+tbl_cell = { fg = "#1A1918", bg = "#D4D4FA" }
+
+[notify]
+title_info  = { fg = "#006000" }
+title_warn  = { fg = "#694E00" }
+title_error = { fg = "#AA0000" }
+
+[pick]
+border = { fg = "#B3B1AD" }
+active = { fg = "#1A1918", bg = "#D4D4FA", bold = true }
+
+[input]
+border   = { fg = "#B3B1AD" }
+selected = { fg = "#1A1918", bg = "#D4D4FA" }
+
+[cmp]
+border = { fg = "#B3B1AD" }
+active = { fg = "#1A1918", bg = "#D4D4FA" }
+
+[tasks]
+border  = { fg = "#B3B1AD" }
+hovered = { fg = "#1A1918", bg = "#D4D4FA", bold = true }
+
+[help]
+border  = { fg = "#B3B1AD" }
+chord   = { fg = "#0000A6" }
+hovered = { fg = "#1A1918", bg = "#D4D4FA", bold = true }
+
+# File names: no colour coding. Folders are bold, problems get a red tint.
+[filetype]
+rules = [
+	{ mime = "vfs/{absent,stale}", fg = "#807E79" },
+	{ url = "*", is = "orphan", bg = "#FAD4D4" },
+	{ url = "*", is = "dummy",  bg = "#FAD4D4" },
+	{ url = "*/", is = "dummy", bg = "#FAD4D4" },
+	{ url = "*", is = "exec",   fg = "#006000" },
+	{ url = "*/", fg = "#1A1918", bold = true },
+	{ url = "*",  fg = "#1A1918" },
+]

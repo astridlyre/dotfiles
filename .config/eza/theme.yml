@@ -1,0 +1,91 @@
+# Deepwhite for eza — same rules as yazi: dark text, colour = kind, tints = state
+filekinds:
+  normal: { foreground: "#1A1918" }
+  directory: { foreground: "#0000A6", is_bold: true }
+  symlink: { foreground: "#005C5C" }
+  pipe: { foreground: "#694E00" }
+  block_device: { foreground: "#694E00" }
+  char_device: { foreground: "#694E00" }
+  socket: { foreground: "#694E00" }
+  special: { foreground: "#694E00" }
+  executable: { foreground: "#006000", is_bold: true }
+  mount_point: { foreground: "#0000A6", is_underline: true }
+
+perms:
+  user_read: { foreground: "#595855" }
+  user_write: { foreground: "#694E00" }
+  user_execute_file: { foreground: "#006000" }
+  user_execute_other: { foreground: "#006000" }
+  group_read: { foreground: "#595855" }
+  group_write: { foreground: "#694E00" }
+  group_execute: { foreground: "#006000" }
+  other_read: { foreground: "#595855" }
+  other_write: { foreground: "#AA0000", is_bold: true }
+  other_execute: { foreground: "#006000" }
+  special_user_file: { foreground: "#8100C1" }
+  special_other: { foreground: "#8100C1" }
+  attribute: { foreground: "#807E79" }
+
+size:
+  number_byte: { foreground: "#595855" }
+  number_kilo: { foreground: "#595855" }
+  number_mega: { foreground: "#1A1918" }
+  number_giga: { foreground: "#1A1918", is_bold: true }
+  number_huge: { foreground: "#AA0000", is_bold: true }
+  unit_byte: { foreground: "#807E79" }
+  unit_kilo: { foreground: "#807E79" }
+  unit_mega: { foreground: "#807E79" }
+  unit_giga: { foreground: "#807E79" }
+  unit_huge: { foreground: "#807E79" }
+  major: { foreground: "#595855" }
+  minor: { foreground: "#595855" }
+
+users:
+  user_you: { foreground: "#595855" }
+  user_root: { foreground: "#AA0000" }
+  user_other: { foreground: "#694E00" }
+  group_yours: { foreground: "#595855" }
+  group_root: { foreground: "#AA0000" }
+  group_other: { foreground: "#694E00" }
+
+links:
+  normal: { foreground: "#595855" }
+  multi_link_file: { foreground: "#694E00", is_bold: true }
+
+git:
+  new: { foreground: "#006000" }
+  modified: { foreground: "#694E00" }
+  deleted: { foreground: "#AA0000" }
+  renamed: { foreground: "#0000A6" }
+  ignored: { foreground: "#807E79" }
+  conflicted: { foreground: "#AA0000", is_bold: true }
+
+git_repo:
+  branch_main: { foreground: "#595855" }
+  branch_other: { foreground: "#8100C1" }
+  git_clean: { foreground: "#006000" }
+  git_dirty: { foreground: "#694E00" }
+
+# File types: source and documents stay plain; only media/archives get a hue
+file_type:
+  image: { foreground: "#8100C1" }
+  video: { foreground: "#8100C1" }
+  music: { foreground: "#005C5C" }
+  crypto: { foreground: "#006000" }
+  document: { foreground: "#1A1918" }
+  compressed: { foreground: "#AA0000" }
+  temp: { foreground: "#807E79" }
+  compiled: { foreground: "#807E79" }
+  build: { foreground: "#1A1918", is_bold: true, is_underline: true }
+  source: { foreground: "#1A1918" }
+
+punctuation: { foreground: "#807E79" }
+date: { foreground: "#595855" }
+inode: { foreground: "#807E79" }
+blocks: { foreground: "#807E79" }
+octal: { foreground: "#595855" }
+flags: { foreground: "#595855" }
+header: { foreground: "#1A1918", is_bold: true, is_underline: true }
+control_char: { foreground: "#AA0000" }
+broken_symlink: { foreground: "#1A1918", background: "#FAD4D4" } # red tint = broken state
+broken_path_overlay: { is_underline: true }

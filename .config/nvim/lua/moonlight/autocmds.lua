@@ -50,7 +50,7 @@ local function _10_(event)
   core["assoc-in"](vim.bo, {event.buf, "buflisted"}, false)
   return vim.api.nvim_buf_set_keymap(event.buf, "n", "q", "<Cmd>close<CR>", {silent = true, desc = "Close buffer"})
 end
-with_augroup("close_with_q", "FileType", {pattern = {"copilot", "help", "lspinfo", "man", "nofile", "notify", "PlenaryTestPopup", "prompt", "qf", "query", "spectre_panel", "startuptime", "terminal", "toggleterm", "tsplayground"}, callback = _10_})
+with_augroup("close_with_q", "FileType", {pattern = {"copilot", "help", "lspinfo", "nofile", "notify", "PlenaryTestPopup", "prompt", "qf", "query", "spectre_panel", "startuptime", "terminal", "toggleterm", "tsplayground"}, callback = _10_})
 local function _11_()
   vim.wo.wrap = true
   vim.wo.spell = true

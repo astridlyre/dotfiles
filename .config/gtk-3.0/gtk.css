@@ -1,3 +1,48 @@
+/* Deepwhite for GTK 3 (adw-gtk3) — keep in sync with gtk-4.0/gtk.css */
+@define-color window_bg_color      #FAF2EB;
+@define-color window_fg_color      #1A1918;
+@define-color view_bg_color        #FAF2EB;
+@define-color view_fg_color        #1A1918;
+@define-color headerbar_bg_color   #E6E4DF;
+@define-color headerbar_fg_color   #1A1918;
+@define-color headerbar_backdrop_color #FAF2EB;
+@define-color headerbar_border_color   #B3B1AD;
+@define-color sidebar_bg_color     #E6E4DF;
+@define-color sidebar_fg_color     #1A1918;
+@define-color sidebar_backdrop_color #E6E4DF;
+@define-color card_bg_color        #E6E4DF;
+@define-color card_fg_color        #1A1918;
+@define-color dialog_bg_color      #FAF2EB;
+@define-color dialog_fg_color      #1A1918;
+@define-color popover_bg_color     #FAF2EB;
+@define-color popover_fg_color     #1A1918;
+
+@define-color accent_bg_color      #F27900;
+@define-color accent_fg_color      #1A1918;
+@define-color accent_color         #0000A6;
+
+@define-color destructive_bg_color #AA0000;
+@define-color destructive_fg_color #FAF2EB;
+@define-color destructive_color    #AA0000;
+@define-color success_bg_color     #006000;
+@define-color success_fg_color     #FAF2EB;
+@define-color success_color        #006000;
+@define-color warning_bg_color     #694E00;
+@define-color warning_fg_color     #FAF2EB;
+@define-color warning_color        #694E00;
+@define-color error_bg_color       #AA0000;
+@define-color error_fg_color       #FAF2EB;
+@define-color error_color          #AA0000;
+
+/* Selection = foot / rofi / yazi blue tint, dark text */
+selection,
+*:selected,
+row:selected,
+treeview.view:selected {
+  background-color: #d4d4fa;
+  color: #1a1918;
+}
+
 * {
   text-shadow: none;
 }

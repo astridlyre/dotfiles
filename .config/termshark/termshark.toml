@@ -1,0 +1,8 @@
+[main]
+color-tsharks = ['/usr/bin/tshark']
+dark-mode = false
+last-used-tshark = '/usr/bin/tshark'
+respect-colorterm = true
+theme = 'deepwhite'
+validated-tsharks = ['/usr/bin/tshark']
+

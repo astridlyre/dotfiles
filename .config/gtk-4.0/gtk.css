@@ -1,0 +1,72 @@
+/* Deepwhite for GTK 4 / libadwaita — keep in sync with gtk-3.0/gtk.css */
+:root {
+  --window-bg-color: #faf2eb;
+  --window-fg-color: #1a1918;
+  --view-bg-color: #faf2eb;
+  --view-fg-color: #1a1918;
+
+  --headerbar-bg-color: #e6e4df;
+  --headerbar-fg-color: #1a1918;
+  --headerbar-backdrop-color: #faf2eb;
+  --headerbar-border-color: #b3b1ad;
+
+  --sidebar-bg-color: #e6e4df;
+  --sidebar-fg-color: #1a1918;
+  --sidebar-backdrop-color: #e6e4df;
+  --sidebar-border-color: #b3b1ad;
+  --secondary-sidebar-bg-color: #e6e4df;
+  --secondary-sidebar-fg-color: #1a1918;
+  --secondary-sidebar-backdrop-color: #e6e4df;
+  --secondary-sidebar-border-color: #b3b1ad;
+
+  --card-bg-color: #e6e4df;
+  --card-fg-color: #1a1918;
+  --dialog-bg-color: #faf2eb;
+  --dialog-fg-color: #1a1918;
+  --popover-bg-color: #faf2eb;
+  --popover-fg-color: #1a1918;
+  --overview-bg-color: #e6e4df;
+  --overview-fg-color: #1a1918;
+  --thumbnail-bg-color: #faf2eb;
+  --thumbnail-fg-color: #1a1918;
+
+  /* Orange fill with dark text (6.3:1); blue for accent-coloured text/links */
+  --accent-bg-color: #f27900;
+  --accent-fg-color: #1a1918;
+  --accent-color: #0000a6;
+
+  --destructive-bg-color: #aa0000;
+  --destructive-fg-color: #faf2eb;
+  --destructive-color: #aa0000;
+  --success-bg-color: #006000;
+  --success-fg-color: #faf2eb;
+  --success-color: #006000;
+  --warning-bg-color: #694e00;
+  --warning-fg-color: #faf2eb;
+  --warning-color: #694e00;
+  --error-bg-color: #aa0000;
+  --error-fg-color: #faf2eb;
+  --error-color: #aa0000;
+
+  --border-color: #b3b1ad;
+
+  /* Adwaita default, same as Hyprland floats / rofi / dunst / hyprtoolkit */
+  --window-radius: 15px;
+
+  --document-font-family: "PragmataPro Liga";
+  --monospace-font-family: "PragmataPro Mono Liga";
+}
+
+/* Selection = foot / rofi / yazi blue tint, dark text */
+selection {
+  background-color: #d4d4fa;
+  color: #1a1918;
+}
+
+listview > row:selected,
+list > row:selected,
+columnview > listview > row:selected,
+.navigation-sidebar > row:selected {
+  background-color: #d4d4fa;
+  color: #1a1918;
+}

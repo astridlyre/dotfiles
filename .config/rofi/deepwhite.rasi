@@ -1,0 +1,74 @@
+* {
+    bg:      #FAF2EB;
+    fg:      #1A1918;
+    surface: #E6E4DF;
+    muted:   #595855;
+    sel:     #D4D4FA;
+    orange:  #F27900;
+    red:     #FAD4D4;
+
+    background-color: transparent;
+    text-color:       @fg;
+    font:             "PragmataPro Mono Liga 14";
+}
+
+window {
+    width:            44em;
+    background-color: @bg;
+    border:           2px;
+    border-color:     @fg;
+    border-radius:    15px;
+    padding:          10px;
+    location:		  north;
+    anchor:			  north;
+    y-offset:		  15%;
+}
+
+mainbox {
+    spacing:  8px;
+    children: [ inputbar, message, listview, mode-switcher ];
+}
+
+inputbar {
+    spacing:          1ch;
+    padding:          4px 8px;
+    background-color: @surface;
+    border-radius:    9px;
+    children:         [ prompt, entry ];
+}
+prompt { text-color: @muted; }
+entry  { placeholder: ""; cursor: text; }
+
+message  { padding: 4px 8px; background-color: @surface; border-radius: 9px; }
+textbox  { text-color: @fg; }
+
+listview {
+    lines:        12;
+    spacing:      0;
+    scrollbar:    false;
+    fixed-height: false;
+    dynamic:      true;
+}
+
+element {
+    padding:      3px 8px;
+    spacing:      1ch;
+    border:       0 0 0 4px;
+    border-color: transparent;
+}
+element-icon { size: 1em; }
+element-text { highlight: bold underline; vertical-align: 0.5; font: inherit; text-color: inherit; }
+
+element normal.normal,   element alternate.normal   { background-color: transparent; }
+element selected.normal                             { background-color: @sel; }
+
+/* "active" rows: nmdm marks the connected network this way (rofi -a) */
+element normal.active,   element alternate.active   { border-color: @orange; font: "PragmataPro Mono Liga Bold 14"; }
+element selected.active                             { border-color: @orange; background-color: @sel; font: "PragmataPro Mono Liga Bold 14"; }
+
+element normal.urgent,   element alternate.urgent   { background-color: @red; }
+element selected.urgent                             { background-color: @red; border-color: @fg; }
+
+mode-switcher { spacing: 0; }
+button        { padding: 3px 8px; text-color: @muted; border-radius: 9px; }
+button selected { background-color: @sel; text-color: @fg; }

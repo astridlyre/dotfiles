@@ -1,0 +1,13 @@
+# yazi settings — installed by apply-theme.bb
+
+[opener]
+# imv-dir: one file -> browse its whole folder starting there; several -> just those.
+view = [
+	{ run = "imv-dir %s", desc = "imv", orphan = true, for = "unix" },
+]
+
+[open]
+# Enter on an image opens imv; the other choices stay available with O.
+prepend_rules = [
+	{ mime = "image/*", use = [ "view", "open", "reveal" ] },
+]

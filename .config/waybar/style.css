@@ -1,0 +1,309 @@
+@define-color base #FAF2EB; /* base7 - background */
+@define-color text #1A1918; /* base0 - foreground */
+@define-color surface0 #E6E4DF; /* base6 - subtle surface */
+@define-color surface2 #B3B1AD; /* base4 - muted UI elements */
+@define-color overlay0 #807E79; /* base2 - subdued text/icons */
+@define-color red #AA0000; /* hsv(360, 100%, 65%) */
+@define-color magenta #8100C1; /* hsv(320, 100%, 65%) - pink */
+@define-color blue #0000A6; /* hsv(240, 100%, 65%) */
+@define-color orange #F27900;
+
+* {
+  font-family:
+    "PragmataProMonoLiga Nerd Font", "JetBrainsMono Nerd Font", "JetBrainsMono Nerd Font Mono",
+    "JetBrainsMono NF", "Symbols Nerd Font", "Symbols Nerd Font Mono", monospace;
+  font-weight: bold;
+  min-height: 0;
+  /* set font-size to 100% if font scaling is set to 1.00 using nwg-look */
+  font-size: 100%;
+  padding: 0px;
+}
+
+window#waybar {
+  background: @base;
+  transition-property: background-color;
+  transition-duration: 0.5s;
+  border-radius: 0px;
+}
+
+window#waybar.hidden {
+  opacity: 0.2;
+}
+
+#waybar.empty #window {
+  background: none;
+}
+
+/* This section can be use if you want to separate waybar modules */
+.modules-left,
+.modules-center,
+.modules-right {
+  background: @base;
+  border: 0;
+  padding-top: 0px;
+  padding-bottom: 0px;
+  padding-right: 0px;
+  padding-left: 0px;
+  border-radius: 0;
+}
+
+.modules-left,
+.modules-right {
+  border: 0;
+  padding-top: 0px;
+  padding-bottom: 0px;
+  padding-right: 0px;
+  padding-left: 0px;
+}
+
+#backlight,
+#backlight-slider,
+#battery,
+#bluetooth,
+#clock,
+#custom-clock,
+#cpu,
+#disk,
+#idle_inhibitor,
+#keyboard-state,
+#memory,
+#mode,
+#mpris,
+#network,
+#power-profiles-daemon,
+#pulseaudio,
+#pulseaudio-slider,
+#taskbar button,
+#taskbar,
+#temperature,
+#tray,
+#window,
+#wireplumber,
+#custom-backlight,
+#custom-cycle_wall,
+#custom-hint,
+#custom-keyboard,
+#custom-light_dark,
+#custom-lock,
+#custom-menu,
+#custom-power_vertical,
+#custom-power,
+#custom-swaync,
+#custom-updater,
+#custom-weather,
+#custom-docker,
+#custom-weather.clearNight,
+#custom-weather.cloudyFoggyDay,
+#custom-weather.cloudyFoggyNight,
+#custom-weather.default,
+#custom-weather.rainyDay,
+#custom-weather.rainyNight,
+#custom-weather.severe,
+#custom-weather.showyIcyDay,
+#custom-weather.snowyIcyNight,
+#custom-weather.sunnyDay {
+  padding-top: 0px;
+  padding-bottom: 0px;
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+#custom-docker {
+  color: @text;
+}
+
+#idle_inhibitor {
+  color: @text;
+}
+
+#bluetooth,
+#backlight {
+  color: @text;
+}
+
+#battery {
+  color: @text;
+}
+
+@keyframes blink {
+  to {
+    color: @surface2;
+  }
+}
+
+#battery.critical:not(.charging) {
+  background-color: @red;
+  color: @text;
+  animation-name: blink;
+  animation-duration: 0.5s;
+  animation-timing-function: steps(8);
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  box-shadow: inset 0 -3px transparent;
+}
+
+#clock,
+#custom-clock {
+  color: @text;
+}
+
+#cpu {
+  color: @text;
+}
+
+#custom-keyboard,
+#memory {
+  color: @text;
+}
+
+#disk {
+  color: @text;
+}
+
+#temperature {
+  color: @text;
+}
+
+#temperature.critical {
+  background-color: @red;
+}
+
+#tray > .passive {
+  -gtk-icon-effect: dim;
+}
+#tray > .needs-attention {
+  -gtk-icon-effect: highlight;
+}
+
+#keyboard-state {
+  color: @text;
+}
+
+#custom-cava_mviz {
+  color: @magenta;
+}
+
+#custom-menu {
+  color: @text;
+}
+
+#custom-power {
+  color: @red;
+}
+
+#custom-updater {
+  color: @red;
+}
+
+#custom-light_dark {
+  color: @blue;
+}
+
+#custom-weather {
+  color: @magenta;
+}
+
+#custom-lock {
+  color: @magenta;
+}
+
+#pulseaudio {
+  color: @text;
+}
+
+#pulseaudio.bluetooth {
+  color: @text;
+}
+#pulseaudio.muted {
+  color: @red;
+}
+
+#window {
+  color: @text;
+}
+
+#custom-waybar-mpris {
+  color: @text;
+}
+
+#network {
+  color: @text;
+}
+#network.disconnected,
+#network.disabled {
+  background-color: @surface0;
+  color: @text;
+}
+#pulseaudio-slider slider {
+  min-width: 0px;
+  min-height: 0px;
+  opacity: 0;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}
+
+#pulseaudio-slider trough {
+  min-width: 80px;
+  min-height: 5px;
+  border-radius: 5px;
+}
+
+#pulseaudio-slider highlight {
+  min-height: 10px;
+  border-radius: 5px;
+}
+
+#backlight-slider slider {
+  min-width: 0px;
+  min-height: 0px;
+  opacity: 0;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}
+
+#backlight-slider trough {
+  min-width: 80px;
+  min-height: 10px;
+  border-radius: 5px;
+}
+
+#backlight-slider highlight {
+  min-width: 10px;
+  border-radius: 5px;
+}
+
+/* >>> apply-theme.bb: workspaces + clock (edit in ~/projects/perf/theme/waybar) */
+#workspaces.num button {
+  padding: 0 24px;
+  margin: 0 0px;
+  border-radius: 0;
+  box-shadow: none;
+  background: @surface0;
+  color: @text;
+}
+#workspaces.num button.empty {
+  color: @overlay0;
+  background: transparent;
+}
+#workspaces.num button.active {
+  background: @orange;
+  color: @text;
+}
+#workspaces.num button.urgent {
+  background: #fad4d4;
+  color: @text;
+}
+#workspaces.num button:hover {
+  background: @surface0;
+  color: @text;
+}
+#workspaces.num button.active:hover {
+  background: @orange;
+}
+#clock.cal,
+#custom-clock.cal {
+  padding: 0 16px;
+}
+/* <<< apply-theme.bb */

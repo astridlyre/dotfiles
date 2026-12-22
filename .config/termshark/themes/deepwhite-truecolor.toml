@@ -1,0 +1,73 @@
+# Deepwhite for termshark — text stays dark; state = background tint
+unused = "#FAF2EB"
+
+[default]
+bg = "#FAF2EB"
+fg = "#1A1918"
+surface = "#E6E4DF"
+muted = "#B3B1AD"
+subdued = "#807E79"
+dim = "#595855"
+sel = "#D4D4FA"
+tgreen = "#D4FAD4"
+tred = "#FAD4D4"
+tyellow = "#FAEBC8"
+orange = "#F27900"
+blue = "#0000A6"
+
+[light]
+default = ["default.fg", "default.bg"]
+title = ["default.blue", "unused"]
+current-capture = ["default.dim", "unused"]
+
+# Buttons, dialogs, command line
+button = ["default.fg", "default.surface"]
+button-focus = ["default.fg", "default.sel"]
+button-selected = ["default.fg", "default.muted"]
+dialog = ["default.fg", "default.surface"]
+dialog-button = ["default.fg", "default.sel"]
+cmdline = ["default.fg", "default.surface"]
+cmdline-button = ["default.fg", "default.sel"]
+cmdline-border = ["default.subdued", "default.bg"]
+
+# Display-filter bar: state as tints
+filter-empty = ["default.fg", "default.surface"]
+filter-intermediate = ["default.fg", "default.tyellow"]
+filter-invalid = ["default.fg", "default.tred"]
+filter-valid = ["default.fg", "default.tgreen"]
+filter-menu = ["default.fg", "default.surface"]
+
+# Packet list / structure: focus = blue tint, cell cursor = orange
+packet-list-row-focus = ["default.fg", "default.sel"]
+packet-list-row-selected = ["default.fg", "default.surface"]
+packet-list-cell-focus = ["default.fg", "default.orange"]
+packet-list-cell-selected = ["default.fg", "default.muted"]
+packet-struct-focus = ["default.fg", "default.sel"]
+packet-struct-selected = ["default.fg", "default.surface"]
+
+# Hex view
+hex-byte-selected = ["default.fg", "default.orange"]
+hex-byte-unselected = ["default.fg", "default.bg"]
+hex-field-selected = ["default.fg", "default.sel"]
+hex-field-unselected = ["default.fg", "default.bg"]
+hex-interval-selected = ["default.fg", "default.surface"]
+hex-interval-unselected = ["default.dim", "default.bg"]
+hex-layer-selected = ["default.fg", "default.surface"]
+hex-layer-unselected = ["default.dim", "default.bg"]
+
+# Copy mode
+copy-mode = ["default.fg", "default.tyellow"]
+copy-mode-alt = ["default.fg", "default.surface"]
+copy-mode-label = ["default.fg", "default.tred"]
+
+# Follow-stream: client red tint, server blue tint (Wireshark convention)
+stream-client = ["default.fg", "default.tred"]
+stream-server = ["default.fg", "default.sel"]
+stream-match = ["default.fg", "default.tyellow"]
+stream-search = ["default.fg", "default.surface"]
+
+# Progress
+progress-default = ["default.fg", "default.surface"]
+progress-complete = ["default.fg", "default.orange"]
+progress-spinner = ["default.orange", "default.bg"]
+spinner = ["default.orange", "default.bg"]

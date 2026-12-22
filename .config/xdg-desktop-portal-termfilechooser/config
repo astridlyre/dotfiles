@@ -1,0 +1,8 @@
+[filechooser]
+cmd=yazi-wrapper.sh
+default_dir=$HOME
+; The "filepicker" window rule in hyprland.lua makes this float
+env=TERMCMD='foot --app-id=filepicker'
+; Start in the folder the application suggests
+open_mode=suggested
+save_mode=suggested

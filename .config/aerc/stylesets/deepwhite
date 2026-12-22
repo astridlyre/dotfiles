@@ -1,0 +1,126 @@
+# deepwhite — aerc styleset, aligned with foot and yazi
+# Rule: text stays dark; state is shown with background tints.
+#   bg #FAF2EB  fg #1A1918  surface #E6E4DF  muted #B3B1AD  subdued #807E79  dim #595855
+#   tints: blue #D4D4FA  green #D4FAD4  red #FAD4D4  yellow #FAEBC8   accent #F27900
+#   ANSI text: red #AA0000 green #006000 yellow #694E00 blue #0000A6 magenta #8100C1 cyan #005C5C
+
+# Base: inherit foot's fg/bg
+*.default = true
+*.normal = true
+
+# Cursor row (same as foot selection / yazi current)
+*.selected.fg = #1A1918
+*.selected.bg = #D4D4FA
+*.selected.bold = true
+
+# Messages
+*error.fg = #AA0000
+*error.bold = true
+*warning.fg = #694E00
+*warning.bold = true
+*success.fg = #006000
+*success.bold = true
+
+# Chrome
+title.fg = #1A1918
+title.bg = #E6E4DF
+title.bold = true
+header.fg = #595855
+header.bold = true
+border.fg = #B3B1AD
+border.bg = #FAF2EB
+spinner.fg = #F27900
+
+# Tabs (as yazi [tabs])
+tab.fg = #595855
+tab.bg = #E6E4DF
+tab.selected.fg = #1A1918
+tab.selected.bg = #D4D4FA
+tab.selected.bold = true
+
+# Status line: surface by default, tints for state
+statusline_default.fg = #595855
+statusline_default.bg = #E6E4DF
+statusline_error.fg = #1A1918
+statusline_error.bg = #FAD4D4
+statusline_error.bold = true
+statusline_warning.fg = #1A1918
+statusline_warning.bg = #FAEBC8
+statusline_success.fg = #1A1918
+statusline_success.bg = #D4FAD4
+
+# Folder list
+dirlist_default.fg = #595855
+dirlist_unread.fg = #1A1918
+dirlist_unread.bold = true
+dirlist_recent.fg = #595855
+dirlist_recent.italic = true
+
+# Message list
+msglist_default.fg = #595855
+msglist_read.fg = #595855
+msglist_unread.fg = #1A1918
+msglist_unread.bold = true
+msglist_flagged.fg = #694E00
+msglist_flagged.bold = true
+msglist_deleted.fg = #B3B1AD
+msglist_marked.fg = #1A1918
+msglist_marked.bg = #FAEBC8
+msglist_marked.selected.bg = #D4D4FA
+msglist_result.fg = #1A1918
+msglist_result.bg = #FAEBC8
+msglist_result.bold = true
+msglist_thread_folded.italic = true
+msglist_thread_context.dim = true
+msglist_thread_orphan.fg = #807E79
+msglist_pill.bg = #B3B1AD
+msglist_gutter.bg = #FAF2EB
+
+# Completion popup
+completion_default.fg = #1A1918
+completion_default.bg = #E6E4DF
+completion_description.fg = #595855
+completion_pill.bg = #B3B1AD
+completion_gutter.bg = #E6E4DF
+
+# Part switcher / selector
+part_switcher.fg = #595855
+part_switcher.bg = #E6E4DF
+part_filename.fg = #1A1918
+part_mimetype.fg = #595855
+selector_default.fg = #1A1918
+selector_focused.fg = #1A1918
+selector_focused.bg = #D4D4FA
+selector_focused.bold = true
+selector_chooser.bold = true
+
+[user]
+thread.fg = #807E79
+
+[viewer]
+*.default = true
+*.normal = true
+
+url.fg = #0000A6
+url.underline = true
+header.fg = #595855
+header.bold = true
+signature.fg = #595855
+signature.italic = true
+
+# Diffs: tinted backgrounds, dark text (delta-style)
+diff_meta.bold = true
+diff_chunk.fg = #005C5C
+diff_chunk_func.fg = #005C5C
+diff_chunk_func.bold = true
+diff_add.fg = #1A1918
+diff_add.bg = #D4FAD4
+diff_del.fg = #1A1918
+diff_del.bg = #FAD4D4
+
+# Quote levels: foot's cool ANSI colours, all ≥7:1
+quote_1.fg = #0000A6
+quote_2.fg = #005C5C
+quote_3.fg = #8100C1
+quote_4.fg = #694E00
+quote_x.fg = #595855

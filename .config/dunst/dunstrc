@@ -1,0 +1,90 @@
+# deepwhite: matches rofi/deepwhite.rasi and foot/foot.ini
+#
+#   bg      #FAF2EB    fg     #1A1918
+#   surface #E6E4DF    muted  #595855
+#   sel     #D4D4FA    orange #F27900
+#   red     #FAD4D4    (text red #AA0000, link blue #0000A6)
+
+[global]
+    ### Placement ###
+    monitor = 0
+    follow = keyboard
+    layer = overlay
+    origin = top-right
+    offset = (10, 10)
+    width = (250, 450)
+    height = (0, 300)
+    notification_limit = 6
+
+    ### Frame: rounded, 2px, stacked flush ###
+    frame_width = 2
+    corner_radius = 15
+    gap_size = 0
+    separator_height = 2
+    separator_color = frame
+    padding = 8
+    horizontal_padding = 10
+    text_icon_padding = 10
+    transparency = 0
+
+    ### Text ###
+    font = PragmataPro Mono Liga 14
+    markup = full
+    format = "<b>%s</b>\n%b"
+    alignment = left
+    vertical_alignment = center
+    ellipsize = end
+    ignore_newline = no
+    show_age_threshold = 60
+    show_indicators = yes
+    stack_duplicates = true
+    hide_duplicate_count = false
+
+    ### Icons ###
+    enable_recursive_icon_lookup = true
+    icon_theme = "Adwaita, hicolor"
+    icon_position = left
+    min_icon_size = 24
+    max_icon_size = 48
+
+    ### Progress bar (brightness etc.) ###
+    progress_bar = true
+    progress_bar_height = 8
+    progress_bar_frame_width = 1
+    progress_bar_min_width = 150
+    progress_bar_max_width = 430
+    progress_bar_corner_radius = 4
+
+    ### Behaviour ###
+    sort = yes
+    idle_threshold = 120
+    sticky_history = yes
+    history_length = 50
+    dmenu = /usr/bin/rofi -dmenu -p action
+    browser = /usr/bin/xdg-open
+    mouse_left_click = do_action, close_current
+    mouse_middle_click = context
+    mouse_right_click = close_current
+
+[urgency_low]
+    background = "#FAF2EB"
+    foreground = "#595855"
+    frame_color = "#1A1918"
+    highlight = "#F27900"
+    timeout = 4
+
+[urgency_normal]
+    background = "#FAF2EB"
+    foreground = "#1A1918"
+    frame_color = "#1A1918"
+    highlight = "#F27900"
+    timeout = 8
+
+[urgency_critical]
+    background = "#FAD4D4"
+    foreground = "#1A1918"
+    frame_color = "#AA0000"
+    highlight = "#AA0000"
+    timeout = 0
+    # Show even while notifications are held during screen sharing (level 50)
+    override_pause_level = 60

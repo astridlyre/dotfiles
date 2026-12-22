@@ -1,0 +1,55 @@
+rule.precedence.color=deleted,completed,active,keyword.,tag.,project.,overdue,scheduled,due.today,due,blocked,blocking,recurring,tagged,uda.
+
+color.label=
+color.label.sort=
+color.alternate=
+color.header=color8
+color.footnote=color8
+color.warning=bold color3
+color.error=bold color1
+color.debug=color4
+
+color.active=bold color0 on rgb445
+color.completed=color8
+color.deleted=color8
+color.recurring=
+color.scheduled=
+color.until=
+color.blocking=bold
+color.blocked=color8
+color.tagged=
+color.tag.none=
+color.tag.next=bold
+color.project.none=
+
+color.overdue=color0 on rgb544
+color.due.today=bold color0 on rgb554
+color.due=color3
+
+color.uda.priority.H=bold
+color.uda.priority.M=
+color.uda.priority.L=color8
+
+color.burndown.pending=on color1
+color.burndown.started=on color3
+color.burndown.done=on color2
+color.history.add=on color4
+color.history.done=on color2
+color.history.delete=on color1
+color.summary.bar=on color2
+color.summary.background=on gray22
+
+color.calendar.today=bold color0 on rgb445
+color.calendar.due=color0 on rgb554
+color.calendar.due.today=bold color0 on rgb554
+color.calendar.overdue=color0 on rgb544
+color.calendar.holiday=color0 on rgb454
+color.calendar.scheduled=underline
+color.calendar.weekend=on gray22
+color.calendar.weeknumber=color8
+
+color.sync.added=color2
+color.sync.changed=color3
+color.sync.rejected=color1
+color.undo.before=color1
+color.undo.after=color2

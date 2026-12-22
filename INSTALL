@@ -1,170 +1,227 @@
 #!/usr/bin/env bash
 #
-# Simple script to link dots
+# Link dotfiles from this repo into $HOME. The repo is the source of truth.
 #
-declare -a SERVER_FILES=(".bash_logout" ".bashrc" ".inputrc" ".tmux.conf")
-declare -a FILES=(".Xresources" ".bash_logout" ".bash_profile" ".bashrc" ".inputrc" ".xinitrc" ".tmux.conf")
+# Nothing is overwritten: files that are in the way move to $BACKUP first.
+#
+set -uo pipefail
 
-function error_msg() {
-	printf "\e[1;31m%s\e[0m\n" "$1" 1>&2
-	return 0
+usage() {
+	cat <<'EOF'
+usage: ./INSTALL [-n] command
+
+  full             link everything
+  server           link only the shell and Neovim config
+  adopt PATH...    move files or folders from $HOME into the repo and link them back
+  status           list files in the repo that aren't linked from $HOME
+  etc              copy etc/ to /etc (asks for each file that differs)
+
+  -n               dry run: only print what would change
+EOF
 }
 
-function msg() {
-	local color
+REPO=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+BACKUP="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+DRY=0
+
+# Folders linked as a whole
+DIRS=(.bashrc.d .bin)
+
+# Files linked one by one, so that programs can keep their own files next to them
+FILES=(.Xresources .bash_logout .bash_profile .bashrc .inputrc)
+SERVER_FILES=(.bash_logout .bashrc .inputrc)
+
+# Never adopted, because the repo is published
+SECRET_NAMES='(^|/)(accounts\.conf|hosts\.yml|credentials[^/]*|\.npmrc|\.netrc|\.env|id_[a-z0-9]+|[^/]*\.(pem|key|kdbx|p12|pfx))$'
+SECRET_TEXT='npm_[A-Za-z0-9]{30}|gh[pousr]_[A-Za-z0-9]{30}|github_pat_|AKIA[0-9A-Z]{16}|sk_live_|BEGIN [A-Z ]*PRIVATE KEY'
+
+msg() { printf '\e[1m%s\e[0m\n' "$*"; }
+info() { printf '  %s\n' "$*"; }
+error() { printf '\e[1;31m%s\e[0m\n' "$*" >&2; }
+
+# Run a command, or only skip it in a dry run
+run() { ((DRY)) || "$@"; }
+
+# Files and links below a folder of the repo, relative to the repo
+repo_files() { (cd "$REPO" && find "$1" \( -type f -o -type l \) | sort); }
+
+# Where a file of the repo belongs. Same path below $HOME, except for scripts.
+home_path() {
 	case "$1" in
-	green)
-		color="\e[1;32m"
-		shift
-		;;
-	brown)
-		color="\e[1;33m"
-		shift
-		;;
-	*)
-		color="\e[1;37m"
-		;;
+	.bin) printf '%s\n' "$HOME/.local/bin" ;;
+	*) printf '%s\n' "$HOME/$1" ;;
 	esac
-	printf "$color%s\e[0m\n" "$@"
-	return 0
 }
 
-function link_file() {
-	# If file does not exist, don't try to link it
-	[[ ! -f $1 ]] && return 1
-
-	local file dpath lpath
-	file="${1#./}"
-	dpath="$PWD/$file"
-
-	if [[ $2 == "abs" ]]; then
-		lpath="/$file"
-		sudo ln -sf "$dpath" "$lpath"
-	else
-		lpath="$HOME/$file"
-		ln -sf "$dpath" "$lpath"
-	fi
-	return 0
+is_linked() {
+	local home
+	home=$(home_path "$1")
+	[[ -L $home && $(readlink -f "$home") == "$(readlink -f "$REPO/$1")" ]]
 }
 
-function link_dir() {
-	local hdir ddir
-	ddir="$PWD/$1"
-	hdir="$HOME/$1"
+# Move something out of the way, keeping its path below $2
+backup() {
+	info "backup  $1"
+	run mkdir -p "$(dirname "$BACKUP/$2")" && run mv "$1" "$BACKUP/$2"
+}
 
-	if [[ -L $hdir ]]; then
-		# If a link, remove and remake it
-		rm -f "$hdir"
-		ln -sf "$ddir" "$hdir"
-		printf "\e[1;37mLinked %s \u2192 %s\e[0m\n" "$ddir" "$hdir"
+# Link $REPO/$1 into $HOME
+link() {
+	local home repo="$REPO/$1"
+	home=$(home_path "$1")
+	[[ -e $repo || -L $repo ]] || return 0
+	is_linked "$1" && return 0
 
-	elif [[ -d $hdir ]]; then
-		# Otherwise if it's a dir, prompt before overwriting
-		read -rp "$hdir exists. Remove and link directory? "
-		if [[ $REPLY =~ y|Y ]]; then
-			rm -rf "$hdir"
-			ln -sf "$ddir" "$hdir"
+	if [[ -L $home || -e $home ]]; then
+		if [[ -L $home && $(readlink "$home") == "$REPO"/* ]] || { [[ -f $home && -f $repo ]] && cmp -s "$home" "$repo"; }; then
+			run rm "$home" || return 1 # old link of ours, or an identical file
 		else
-			error_msg "Cannot link directory because it already exists."
+			backup "$home" "home/${home#"$HOME"/}" || return 1
 		fi
 	fi
-	return 0
+	info "link    ~/${home#"$HOME"/}"
+	run mkdir -p "$(dirname "$home")" && run ln -s "$repo" "$home"
 }
 
-function mkdir_if_nonexistant() {
-	if [[ ! -d $1 ]]; then
-		mkdir -p "$1"
-		msg "Created $1"
+# Remove links below ~/$1 whose file is gone from the repo
+prune() {
+	local dir link
+	(cd "$REPO" && find "$1" -mindepth 1 -maxdepth 1 -type d) | while read -r dir; do
+		[[ -d $HOME/$dir ]] || continue
+		find "$HOME/$dir" -xtype l | while read -r link; do
+			[[ $(readlink "$link") == "$REPO"/* ]] || continue
+			info "prune   $link"
+			run rm "$link"
+		done
+	done
+}
+
+link_all() {
+	local path failed=0
+	while read -r path; do
+		link "$path" || { error "Could not link $path"; failed=1; }
+	done
+	return "$failed"
+}
+
+full_install() {
+	msg "Linking dotfiles"
+	{ printf '%s\n' "${DIRS[@]}" "${FILES[@]}"; repo_files .config; } | link_all || return 1
+	prune .config
+}
+
+server_install() {
+	msg "Linking server dotfiles"
+	{ printf '%s\n' "${DIRS[@]}" "${SERVER_FILES[@]}"; repo_files .config/nvim; } | link_all
+}
+
+adopt_file() {
+	local home="$1" rel="${1#"$HOME"/}" target
+	local repo="$REPO/$rel"
+
+	is_linked "$rel" && return 0
+	if [[ $rel =~ $SECRET_NAMES ]] || { [[ -f $home ]] && grep -qE "$SECRET_TEXT" "$home"; }; then
+		error "Skipped ~/$rel: looks like it holds a secret"
+		return 1
 	fi
-	return 0
-}
 
-function link_dir_files() {
-	find "./$1" -type d | while read -r dir; do
-		# Establish an absolute or relative path
-		local dest
-		if [[ $2 == "abs" ]]; then
-			dest="/${dir#./}"
-		else
-			dest="$HOME/${dir#./}"
+	if [[ -L $home ]]; then
+		# A link to another config file: keep it, as a relative link inside the repo
+		target=$(realpath -ms "$(dirname "$home")/$(readlink "$home")")
+		[[ $(readlink "$home") == /* ]] && target=$(readlink "$home")
+		if [[ $target != "$HOME"/* || $target == "$REPO"/* ]]; then
+			error "Skipped ~/$rel: links to $target"
+			return 1
 		fi
-		mkdir_if_nonexistant "$dest"
-	done
-
-	# Link the files
-	find "./$1" -type f | while read -r file; do
-		link_file "$file" "$2"
-	done
-	return 0
-}
-
-function full_install() {
-	msg "Performing full install"
-	# Link entire directories
-	msg "Linking directories"
-	link_dir ".bashrc.d"
-	link_dir ".bin"
-	link_dir ".icons"
-	link_dir ".themes"
-
-	# Link .config files
-	msg "Linking config files"
-	link_dir_files ".config"
-
-	# Ask to link system files
-	msg "brown" "Link etc system files? (y|n): "
-	read -r
-	if [[ $REPLY =~ y|Y ]]; then
-		link_dir_files "etc" "abs"
+		info "adopt   ~/$rel (link)"
+		run mkdir -p "$(dirname "$repo")" || return 1
+		run ln -sfn "$(realpath -ms --relative-to="$(dirname "$repo")" "$REPO/${target#"$HOME"/}")" "$repo" || return 1
+		run rm "$home" && run ln -s "$repo" "$home"
+		return
 	fi
 
-	# Link misc files
-	for file in "${FILES[@]}"; do
-		link_file "$file"
-	done
-
-	msg "green" "Done!"
+	if [[ -f $repo ]] && ! cmp -s "$home" "$repo"; then
+		info "replace the repo's older copy of $rel"
+		run mkdir -p "$(dirname "$BACKUP/repo/$rel")" && run cp -p "$repo" "$BACKUP/repo/$rel" || return 1
+	fi
+	info "adopt   ~/$rel"
+	((DRY)) && return 0
+	mkdir -p "$(dirname "$repo")" && cp -p "$home" "$repo" && cmp -s "$home" "$repo" || return 1
+	ln -s "$repo" "$home.dotfiles-new" && mv -T "$home.dotfiles-new" "$home"
 }
 
-function server_install() {
-	msg "Performing server install"
-	# Link entire directories
-	msg "Linking directories"
-	link_dir ".bashrc.d"
-	link_dir ".bin"
-
-	# Link .config files
-	msg "Linking nvim config"
-	link_dir_files ".config/nvim"
-
-	# Link misc files
-	for file in "${SERVER_FILES[@]}"; do
-		link_file "$file"
+adopt() {
+	local arg path file failed=0
+	(($#)) || { usage; return 1; }
+	msg "Moving into $REPO"
+	for arg in "$@"; do
+		path=$(realpath -ms "$arg")
+		if [[ $path != "$HOME"/* || $path == "$REPO"* ]]; then
+			error "Skipped $arg: not in your home folder, or already in the repo"
+			failed=1
+		elif [[ ! -e $path && ! -L $path ]]; then
+			error "Skipped $arg: not found"
+			failed=1
+		else
+			while IFS= read -r -d '' file; do
+				adopt_file "$file" || failed=1
+			done < <(find "$path" \( -type f -o -type l \) ! -name '*.bak' -print0)
+		fi
 	done
-
-	msg "green" "Done!"
+	return "$failed"
 }
 
-msg "Perform (f)ull install or (s)erver install?"
-printf "(f/s): "
-read -r install_type
+status() {
+	local path home state bad=0
+	while read -r path; do
+		[[ -e $REPO/$path || -L $REPO/$path ]] || continue
+		is_linked "$path" && continue
+		home=$(home_path "$path")
+		if [[ -L $home ]]; then state="other link"
+		elif [[ ! -e $home ]]; then state="missing"
+		elif [[ -f $home ]] && cmp -s "$home" "$REPO/$path"; then state="copy, same"
+		else state="copy, differs"; fi
+		printf '  %-14s ~/%s\n' "$state" "${home#"$HOME"/}"
+		bad=$((bad + 1))
+	done < <(printf '%s\n' "${DIRS[@]}" "${FILES[@]}"; repo_files .config)
+	((bad == 0)) && msg "Everything is linked" && return 0
+	msg "$bad not linked. Keep the version in \$HOME with 'adopt PATH', or the repo's with 'full'."
+	return 1
+}
 
-case "$install_type" in
-f | F | full)
-	if ! full_install; then
-		error_msg "Install failed"
-		exit 1
-	fi
-	;;
+# Copied, not linked: root must not read system files that a normal user can edit
+etc_install() {
+	local file reply
+	repo_files etc | while read -r file; do
+		[[ ! -L /$file ]] && sudo cmp -s "$REPO/$file" "/$file" && continue
+		msg "/$file differs:"
+		sudo diff -u "/$file" "$REPO/$file"
+		read -rp "Copy the repo's version to /$file? (y/n) " reply </dev/tty
+		[[ $reply == [yY] ]] || continue
+		run sudo install -D -m 644 --backup=simple --suffix=.dotfiles-old "$REPO/$file" "/$file.dotfiles-new" &&
+			run sudo mv -T "/$file.dotfiles-new" "/$file"
+	done
+}
 
-s | S | server)
-	if ! server_install; then
-		error_msg "Install failed"
-		exit 1
-	fi
-	;;
-*)
-	error_msg "Aborting"
-	exit 1
-	;;
+while getopts nh opt; do
+	case "$opt" in
+	n) DRY=1 ;;
+	*) usage; exit ;;
+	esac
+done
+shift $((OPTIND - 1))
+((DRY)) && msg "Dry run: nothing will change"
+
+command="${1:-}"
+(($#)) && shift
+case "$command" in
+full) full_install ;;
+server) server_install ;;
+adopt) adopt "$@" ;;
+status) status ;;
+etc) etc_install ;;
+*) usage; exit 1 ;;
 esac
+result=$?
+[[ -d $BACKUP ]] && msg "Older versions are in $BACKUP"
+exit "$result"

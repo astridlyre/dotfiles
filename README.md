@@ -15,7 +15,7 @@ Note: Use at your own risk. Overwrites all files with symbolic links.
 git clone https://www.gitlab.com/ebflat9/dotfiles && cd dotfiles
 
 # Run Install script
-./INSTALL
+./INSTALL full
 ```
 
 ## About me

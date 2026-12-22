@@ -51,7 +51,6 @@
   {:pattern [:copilot
              :help
              :lspinfo
-             :man
              :nofile
              :notify
              :PlenaryTestPopup

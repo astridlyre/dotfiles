@@ -1,4 +1,4 @@
-configuration{
+configuration {
     modi: "run,drun,window";
     show-icons: false;
     terminal: "foot";
@@ -13,6 +13,7 @@ configuration{
     sidebar-mode: true;
 	kb-cancel: "Escape,Control+c";
 	kb-secondary-copy: "";
+	fixed-num-lines: true;
 }
 
 @theme "deepwhite.rasi"

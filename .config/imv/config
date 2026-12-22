@@ -1,0 +1,13 @@
+# imv — installed by apply-theme.bb (Deepwhite)
+[options]
+background = faf2eb
+overlay_font = PragmataPro Mono Liga:13
+overlay_text_color = 1a1918
+overlay_background_color = e6e4df
+overlay_background_alpha = ff
+
+[binds]
+# Defaults kept (q quit, h/j/k/l pan, i/o zoom, arrows next/prev, gg/G, f fullscreen, d overlay).
+# Added: n / N for next / previous, like search in vim.
+n = next 1
+<Shift+N> = prev 1

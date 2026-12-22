@@ -34,3 +34,4 @@ tags.temp
 .bin/stemdeck
 .clj-kondo/
 .lsp
+.npmrc
