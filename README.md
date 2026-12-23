@@ -48,7 +48,7 @@ tints for state and orange for the current item. No animations, shadows or blur.
 | `1` to `6`, `0` | go to a workspace (`SHIFT` moves the window there) |
 | `Return` | terminal |
 | `r` / `d` / `Tab` | run a command / open an app / find a window |
-| `b` / `s` / `m` | go to Firefox / Signal / Beekeeper, or start it |
+| `b` / `i` / `m` | go to Firefox / Signal / Beekeeper, or start it |
 | `e` / `n` | files / network |
 | `` ` `` | scratch terminal |
 | `a` / `v` / `u` | mail / audio / Bluetooth |

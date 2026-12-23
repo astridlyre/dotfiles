@@ -181,7 +181,6 @@ each({
 
 	{ mainMod .. " + Tab",             "Find a window",                          hl.dsp.exec_cmd("rofi-only -i -show window") },
 	{ mainMod .. " + D",               "Open an app",                            hl.dsp.exec_cmd("rofi-only -i -show drun -modi drun,filebrowser,run,window") },
-	{ mainMod .. " + SHIFT + S",       "Suspend",                                hl.dsp.exec_cmd("systemctl suspend") },
 
 	{ mainMod .. " + SHIFT + X",       "Log out",                                hl.dsp.exec_cmd([[command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()']]) },
 
@@ -412,7 +411,7 @@ end
 each({
 	{ mainMod .. " + B",              "Browser (again: next window)", function() jump("firefox", browser) end },
 	{ mainMod .. " + SHIFT + B",      "New browser window",           hl.dsp.exec_cmd(browser .. " --new-window") },
-	{ mainMod .. " + S",              "Signal",                       function() jump("signal", "signal-desktop") end },
+	{ mainMod .. " + I",              "Signal",                       function() jump("signal", "signal-desktop") end },
 	{ mainMod .. " + M",              "Beekeeper Studio (databases)", function() jump("beekeeper", "beekeeper-studio --enable-features=WaylandWindowDecorations --ozone-platform=wayland") end },
 	{ mainMod .. " + SHIFT + period", "Notification: go to it",       jump_to_notification },
 }, function(bind)
