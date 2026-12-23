@@ -6,4 +6,5 @@
 
 [[ "$TMUX" ]] && return 0
 
-[[ -z $DISPLAY ]] && [[ $XDG_VTNR -eq 1 ]] && start-hyprland
+# exec: when Hyprland ends, log out instead of leaving a terminal open
+[[ -z $DISPLAY ]] && [[ $XDG_VTNR -eq 1 ]] && exec start-hyprland

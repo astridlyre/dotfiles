@@ -1,0 +1,164 @@
+#!/bin/bash
+# Encrypted backups of the home folder with restic.
+set -uo pipefail
+usage() {
+	cat <<-'EOF'
+		usage: backup setup cloud|drive    connect a backup (Backblaze B2, or a folder on a drive)
+		       backup now cloud|drive      back up now
+		       backup status               when each last ran
+		       backup test cloud|drive     read back random files and compare them
+		       backup restic cloud|drive ...   any restic command, e.g. snapshots, restore, mount
+		       backup auto                 what the timer runs: back up whatever is due
+	EOF
+}
+
+# Access keys and the password. Not in ~/.config, so that they never end up in the dotfiles.
+dir="${XDG_DATA_HOME:-$HOME/.local/share}/backup"
+exclude="${XDG_CONFIG_HOME:-$HOME/.config}/backup/exclude"
+hour=3600
+day=$((24 * hour))
+umask 077
+
+notify() { notify-send -a backup "$@" 2>/dev/null; }
+
+load() { # name [file ending]
+	local file="$dir/$1.${2:-env}"
+	[[ -f $file ]] || { echo "No backup called '$1' yet. Run: backup setup $1" >&2; return 1; }
+	set -a
+	# shellcheck source=/dev/null
+	source "$file"
+	set +a
+	export RESTIC_PASSWORD_FILE="$dir/password"
+}
+
+age_of() { # seconds since a file was last touched; a long time if it doesn't exist
+	if [[ -e $1 ]]; then echo $(($(date +%s) - $(stat -c %Y "$1"))); else echo $((9999 * day)); fi
+}
+
+# A drive that isn't plugged in is no error, only "not now"
+connected() { [[ $RESTIC_REPOSITORY != /* || -e $RESTIC_REPOSITORY/config ]]; }
+
+run_backup() (
+	name=$1
+	load "$name" || exit 1
+	connected || { echo "$name: the drive isn't connected"; exit 2; }
+	exec 9>"$dir/lock"
+	flock -n 9 || { echo "A backup is already running"; exit 2; }
+
+	restic unlock >/dev/null 2>&1 # only clears locks left by a crash
+	restic backup "$HOME" --exclude-file "$exclude" --exclude-caches --tag "$name"
+	result=$?
+	((result == 3)) && echo "$name: some files could not be read (see above); the rest is saved"
+	((result == 0 || result == 3)) || exit 1
+	touch "$dir/$name.last"
+
+	# Once a week: drop old versions, and check part of the stored data
+	if (($(age_of "$dir/$name.checked") > 7 * day)); then
+		if restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune && restic check --read-data-subset 2%; then
+			touch "$dir/$name.checked"
+		else
+			notify -u critical "Backup problem: $name" "The weekly check failed. Run: backup now $name"
+			exit 1
+		fi
+	fi
+)
+
+on_battery() {
+	local online
+	online=$(cat /sys/class/power_supply/*/online 2>/dev/null)
+	[[ $online == *0* && $online != *1* ]]
+}
+metered() { [[ $(nmcli -g GENERAL.METERED device show 2>/dev/null) == *yes* ]]; }
+
+auto() {
+	local file name
+	for file in "$dir"/*.env; do
+		[[ -e $file ]] || return 0
+		name=$(basename "$file" .env)
+		if (($(age_of "$dir/$name.last") > 20 * hour)) && ! on_battery && ! metered; then
+			run_backup "$name"
+		fi
+		# Say so when it hasn't worked for days, at most once a day
+		if [[ $name == cloud ]] && (($(age_of "$dir/$name.last") > 3 * day && $(age_of "$dir/$name.warned") > day)); then
+			touch "$dir/$name.warned"
+			notify -u critical "No backup for days: $name" "To see why, run: backup now $name"
+		fi
+	done
+	return 0
+}
+
+status() {
+	local file name age
+	for file in "$dir"/*.env; do
+		[[ -e $file ]] || { echo "Nothing set up yet. Run: backup setup cloud"; return; }
+		name=$(basename "$file" .env)
+		age=$(age_of "$dir/$name.last")
+		if ((age > 9000 * day)); then
+			echo "$name: never"
+		else
+			echo "$name: $(date -r "$dir/$name.last" '+%a %d %b %H:%M') ($((age / hour)) hours ago)"
+		fi
+	done
+}
+
+# Read 20 random files back from the latest version and compare them with the originals
+test_backup() (
+	load "$1" || exit 1
+	connected || { echo "$1: the drive isn't connected"; exit 2; }
+	taken=$(date -d "$(restic snapshots latest --json | jq -r '.[-1].time')" +%s) || exit 1
+	same=0 changed=0 bad=0
+	while IFS= read -r file; do
+		if [[ ! -e $file ]] || (($(stat -c %Z "$file") >= taken)); then
+			restic dump latest "$file" >/dev/null 2>&1 && changed=$((changed + 1)) && continue
+		elif restic dump latest "$file" 2>/dev/null | cmp -s - "$file"; then
+			same=$((same + 1)) && continue
+		fi
+		echo "Problem with: $file"
+		bad=$((bad + 1))
+	done < <(restic ls latest --json | jq -r 'select(.type == "file" and .size < 50000000) | .path' | shuf -n 20)
+	echo "$1: $same files match, $changed changed since the backup, $bad problems"
+	((bad == 0 && same > 0))
+)
+
+setup() {
+	local name=$1 endpoint bucket key secret folder
+	[[ -e $dir/$name.env ]] && { echo "'$name' is already set up ($dir/$name.env)" >&2; return 1; }
+	mkdir -p "$dir"
+	if ! [[ -s $dir/password ]]; then
+		openssl rand -base64 24 | tr -d '\n' >"$dir/password"
+		printf 'Backup password: %s\nWithout it the backups are useless. Write it on paper and add it to your secrets file.\n' "$(<"$dir/password")"
+		read -rp "Press Enter when that is done. "
+	fi
+	if [[ $name == cloud ]]; then
+		read -rp "Endpoint (s3.….backblazeb2.com): " endpoint
+		read -rp "Bucket name: " bucket
+		read -rp "keyID: " key
+		read -rsp "applicationKey (not shown): " secret
+		echo
+		printf 'RESTIC_REPOSITORY=%q\nAWS_ACCESS_KEY_ID=%q\nAWS_SECRET_ACCESS_KEY=%q\n' \
+			"s3:https://${endpoint#https://}/$bucket" "$key" "$secret" >"$dir/$name.new"
+	else
+		read -rep "Folder on the drive for the backup: " folder
+		printf 'RESTIC_REPOSITORY=%q\n' "$(realpath -m "$folder")" >"$dir/$name.new"
+	fi
+	# Connect to an existing backup (after a reinstall, say) or start a new one. The
+	# details only count once that worked.
+	if (load "$name" new && { restic cat config >/dev/null 2>&1 || restic init; }); then
+		mv "$dir/$name.new" "$dir/$name.env"
+		echo "Ready. Start the first backup with: backup now $name"
+	else
+		echo "That didn't work. Check the details and run this again." >&2
+		return 1
+	fi
+}
+
+command=${1:-} name=${2:-}
+case "$command $name" in
+"setup cloud" | "setup drive") setup "$name" ;;
+"now cloud" | "now drive") run_backup "$name" ;;
+"test cloud" | "test drive") test_backup "$name" ;;
+"restic cloud" | "restic drive") load "$name" && shift 2 && restic "$@" ;;
+"status ") status ;;
+"auto ") auto ;;
+*) usage; exit 1 ;;
+esac

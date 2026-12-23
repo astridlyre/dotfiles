@@ -41,6 +41,7 @@ local autostart    = {
 	"waybar",
 	"hyprctl setcursor catppuccin-latte-dark-cursors 28",
 	"hypridle",
+	"voxtype daemon",
 }
 
 hl.on("hyprland.start", function()
@@ -192,6 +193,9 @@ each({
 	{ mainMod .. " + P",               "Screenshot: area or window",             hl.dsp.exec_cmd(shot .. " area") },
 	{ mainMod .. " + SHIFT + P",       "Screenshot: area, copy without saving",  hl.dsp.exec_cmd(shot .. " copy") },
 	{ mainMod .. " + CTRL + P",        "Screenshot: copy the text in an area",   hl.dsp.exec_cmd(shot .. " text") },
+
+	{ mainMod .. " + S",               "Dictate: start, or stop and type",       hl.dsp.exec_cmd("voxtype record toggle") },
+	{ mainMod .. " + SHIFT + S",       "Dictate: throw away",                    hl.dsp.exec_cmd("voxtype record cancel") },
 
 	{ mainMod .. " + slash",           "This list",                              hl.dsp.exec_cmd("~/.config/hypr/scripts/keys.sh") },
 }, function(bind)

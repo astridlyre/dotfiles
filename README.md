@@ -54,6 +54,7 @@ tints for state and orange for the current item. No animations, shadows or blur.
 | `a` / `v` / `u` | mail / audio / Bluetooth |
 | `o` / `w` | tasks / logged hours |
 | `,` / `.` | dismiss / recall a notification (`SHIFT`+`.` goes to its app) |
+| `s` | dictate: start, then stop and type (`SHIFT` throws it away) |
 | `/` | list of all keys |
 | `p` | screenshot of an area (`SHIFT` copies it) |
 

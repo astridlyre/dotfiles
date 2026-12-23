@@ -1,0 +1,32 @@
+# Dictation: SUPER+S starts and stops, SUPER+SHIFT+S throws it away (hyprland.lua).
+# Everything runs on this computer. After a change: pkill voxtype, then start it again.
+engine = "parakeet"
+state_file = "auto" # for waybar
+
+[hotkey]
+enabled = false # Hyprland handles the keys
+
+[audio]
+device = "default"
+sample_rate = 16000
+max_duration_secs = 300
+
+[parakeet]
+model = "parakeet-tdt-0.6b-v3-Q8_0.gguf"
+gguf_backend = "vulkan"
+
+[output]
+mode = "type"
+fallback_to_clipboard = true
+pre_type_delay_ms = 250 # time to let go of SUPER
+
+[output.notification]
+on_recording_start = false
+on_recording_stop = false
+on_transcription = false
+on_no_speech = true
+
+[text]
+filter_filler_words = true
+# Words it gets wrong: "what it writes" = "what you meant"
+replacements = { "h ledger" = "hledger", "hyper land" = "Hyprland", "hyperland" = "Hyprland", "neo vim" = "Neovim", "way bar" = "Waybar" }

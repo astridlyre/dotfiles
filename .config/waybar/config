@@ -11,13 +11,24 @@
 	"margin-left": 0,
 	"margin-right": 0,
 	"modules-left": ["hyprland/workspaces#num"],
-	"modules-center": ["custom/clock", "idle_inhibitor"],
+	"modules-center": ["custom/clock", "idle_inhibitor", "custom/voxtype"],
 	"modules-right": [
 		"custom/docker",
 		"group/laptop",
 		"pulseaudio",
 		"network"
 	],
+	"custom/voxtype": {
+		"exec": "voxtype status --follow --format json",
+		"return-type": "json",
+		"format": "{icon}",
+		"format-icons": {
+			"idle": "",
+			"recording": "󰍬 listening",
+			"transcribing": "󰍬 writing",
+			"stopped": ""
+		}
+	},
 	"hyprland/workspaces#num": {
 	  "all-outputs" : true,
 	  "show-special" : false,

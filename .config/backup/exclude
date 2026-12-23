@@ -1,0 +1,31 @@
+# Left out of backups: things that can be downloaded or built again.
+# A name without a slash matches anywhere.
+.cache
+node_modules
+.mypy_cache
+__pycache__
+.lsp
+$HOME/Downloads
+$HOME/.local/share/Trash
+$HOME/.config/JetBrains
+$HOME/.config/*/Cache
+$HOME/.config/*/Code Cache
+$HOME/.config/*/GPUCache
+$HOME/.config/Cypress
+$HOME/.gradle
+$HOME/.m2
+$HOME/.sdkman
+$HOME/.npm
+$HOME/.npm-packages
+$HOME/.npm-global
+$HOME/.bun/install
+$HOME/.local/share/pnpm
+$HOME/.cargo/registry
+$HOME/.rustup
+$HOME/.ghcup
+$HOME/.stack
+$HOME/go/pkg
+$HOME/Android/Sdk
+$HOME/.android/avd
+$HOME/.local/share/Steam
+$HOME/.local/share/nvim

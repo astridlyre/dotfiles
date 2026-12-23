@@ -1,0 +1,7 @@
+[Unit]
+Description=Check every hour whether a backup is due
+# Started by hyprland-session.target
+
+[Timer]
+OnActiveSec=10min
+OnUnitActiveSec=1h

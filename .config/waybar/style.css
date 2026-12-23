@@ -296,3 +296,14 @@ window#waybar.hidden {
   padding: 0 16px;
 }
 /* <<< apply-theme.bb */
+
+/* Dictation: only visible while in use */
+#custom-voxtype.recording,
+#custom-voxtype.transcribing {
+  padding: 0 8px;
+}
+
+#custom-voxtype.recording {
+  background: @red;
+  color: @base;
+}

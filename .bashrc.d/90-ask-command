@@ -1,0 +1,21 @@
+#!/bin/bash
+# ALT+G: turn a description on the command line, typed or dictated, into a command.
+# It only replaces the text. Nothing runs until you press Enter.
+function __ask_command() {
+	local request=$READLINE_LINE answer
+	[[ $request =~ [^[:space:]] ]] || return
+	printf '\e[90mthinking…\e[0m\r'
+	answer=$(cdx -- -p --no-session-persistence --model haiku --tools "" --system-prompt \
+		"Reply with one bash command for Arch Linux that does what the user describes. Only the command, on one line, with no explanation and no code block. The user reads it before running it, so prefer clear and safe options." \
+		"$request" 2>/dev/null </dev/null)
+	printf '\e[K'
+	answer=$(sed '/^```/d; /^[[:space:]]*$/d' <<<"$answer")
+	if [[ -z $answer || $answer == *$'\n'* ]]; then
+		printf 'No single command came back. Try describing it differently.\n'
+		return
+	fi
+	history -s "# $request" # so that the description is an arrow key away
+	READLINE_LINE=$answer
+	READLINE_POINT=${#answer}
+}
+[[ $- == *i* ]] && bind -x '"\eg": __ask_command'

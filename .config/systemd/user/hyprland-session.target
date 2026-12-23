@@ -2,3 +2,4 @@
 Description=Start the graphical session for Hyprland
 BindsTo=graphical-session.target
 Before=graphical-session.target
+Wants=backup.timer
