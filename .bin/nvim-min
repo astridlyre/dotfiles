@@ -1,0 +1,3 @@
+#!/bin/sh
+# Neovim with my options, keys and colours, but no plugins (nvim/minimal.fnl)
+exec nvim -u "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/minimal.lua" "$@"
