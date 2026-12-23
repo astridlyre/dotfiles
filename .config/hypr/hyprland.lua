@@ -260,14 +260,29 @@ local popups = {
 	{ key = "U",     name = "bluetooth", desc = "Bluetooth",       cmd = "bluetui",                         w = 0.5,  h = 0.6 },
 	{ key = "O",     name = "tasks",     desc = "Tasks",           cmd = "~/.config/hypr/scripts/tasks.sh", w = 0.5,  h = 0.6 },
 	{ key = "W",     name = "hours",     desc = "Logged hours",    cmd = "~/.config/hypr/scripts/hours.sh", w = 0.5,  h = 0.6 },
+	{ key = "G",     name = "system",    desc = "System monitor",  cmd = "btop",                            w = 0.85, h = 0.85 },
 }
 
 local popup_of = {} -- special workspace name -> pop-up
 
 local function popup_window(p)
 	for _, w in ipairs(hl.get_windows()) do
-		if w.class == p.app_id then return w end
+		-- A window that was just closed can still be listed, but isn't mapped any more
+		if w.class == p.app_id and w.mapped then return w end
 	end
+end
+
+local function is_open(p)
+	local open = hl.get_active_special_workspace()
+	return open ~= nil and open.name == p.workspace
+end
+
+-- Start the app, unless it is already on its way
+local function start(p)
+	if p.starting then return end
+	p.starting = true
+	hl.exec_cmd(terminal .. " --app-id=" .. p.app_id .. " " .. p.cmd)
+	hl.timer(function() p.starting = false end, { timeout = 3000, type = "oneshot" })
 end
 
 -- Width and height of a monitor as you see it: scaled, and turned if it is rotated
@@ -288,12 +303,16 @@ end
 
 local function toggle(p)
 	local win = popup_window(p)
-	if win and win.workspace and win.workspace.name ~= p.workspace then
+	if not win then
+		-- The window opens its workspace by itself (window rule below)
+		start(p)
+		return
+	end
+	if win.workspace and win.workspace.name ~= p.workspace then
 		-- It was moved to a normal workspace: fetch it back, and show it here
 		p.monitor = nil
 		hl.dispatch(hl.dsp.window.move({ window = win, workspace = p.workspace, follow = false }))
-		local open = hl.get_active_special_workspace()
-		if open and open.name == p.workspace then return end
+		if is_open(p) then return end
 	end
 	hl.dispatch(hl.dsp.workspace.toggle_special(p.name))
 end
@@ -314,11 +333,19 @@ each(popups, function(p)
 	})
 end)
 
+-- Opened in another way, such as from waybar or at login, while the app isn't running
 hl.on("workspace.created", function(ws)
 	local p = ws and popup_of[ws.name]
-	if p and ws.is_empty and not popup_window(p) then
-		hl.exec_cmd(terminal .. " --app-id=" .. p.app_id .. " " .. p.cmd)
-	end
+	if p and ws.is_empty and not popup_window(p) then start(p) end
+end)
+
+hl.on("window.open", function(w)
+	local p = w and w.class and popup_of["special:" .. w.class:gsub("^popup%-", "")]
+	if not p or w.class ~= p.app_id then return end
+	p.starting = false
+	hl.timer(function()
+		if popup_window(p) and not is_open(p) then hl.dispatch(hl.dsp.workspace.toggle_special(p.name)) end
+	end, { timeout = 50, type = "oneshot" })
 end)
 
 hl.on("hyprland.start", function()

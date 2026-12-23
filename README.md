@@ -53,6 +53,7 @@ tints for state and orange for the current item. No animations, shadows or blur.
 | `` ` `` | scratch terminal |
 | `a` / `v` / `u` | mail / audio / Bluetooth |
 | `o` / `w` | tasks / logged hours |
+| `g` | system monitor |
 | `,` / `.` | dismiss / recall a notification (`SHIFT`+`.` goes to its app) |
 | `s` | dictate: start, then stop and type (`SHIFT` throws it away) |
 | `/` | list of all keys |

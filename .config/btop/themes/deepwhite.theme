@@ -1,0 +1,60 @@
+# Deepwhite for btop. Text is dark; colour is for the graphs.
+# Load runs from blue (quiet) through orange (busy) to red (full).
+theme[main_bg]="#FAF2EB"
+theme[main_fg]="#1A1918"
+theme[title]="#1A1918"
+theme[hi_fg]="#0000A6"
+theme[selected_bg]="#D4D4FA"
+theme[selected_fg]="#1A1918"
+theme[inactive_fg]="#807E79"
+theme[graph_text]="#595855"
+theme[meter_bg]="#E6E4DF"
+theme[proc_misc]="#0000A6"
+
+# Boxes
+theme[cpu_box]="#B3B1AD"
+theme[mem_box]="#B3B1AD"
+theme[net_box]="#B3B1AD"
+theme[proc_box]="#B3B1AD"
+theme[div_line]="#E6E4DF"
+
+# Load and temperature
+theme[cpu_start]="#0000A6"
+theme[cpu_mid]="#F27900"
+theme[cpu_end]="#AA0000"
+theme[temp_start]="#0000A6"
+theme[temp_mid]="#F27900"
+theme[temp_end]="#AA0000"
+theme[process_start]="#0000A6"
+theme[process_mid]="#F27900"
+theme[process_end]="#AA0000"
+
+# Memory and disks: one steady colour each
+theme[used_start]="#F27900"
+theme[used_mid]="#F27900"
+theme[used_end]="#AA0000"
+theme[available_start]="#0000A6"
+theme[available_mid]="#0000A6"
+theme[available_end]="#0000A6"
+theme[cached_start]="#005C5C"
+theme[cached_mid]="#005C5C"
+theme[cached_end]="#005C5C"
+theme[free_start]="#006000"
+theme[free_mid]="#006000"
+theme[free_end]="#006000"
+
+# Network
+theme[download_start]="#0000A6"
+theme[download_mid]="#0000A6"
+theme[download_end]="#0000A6"
+theme[upload_start]="#8100C1"
+theme[upload_mid]="#8100C1"
+theme[upload_end]="#8100C1"
+
+# Paused or followed processes
+theme[proc_pause_bg]="#FAD4D4"
+theme[proc_follow_bg]="#D4D4FA"
+theme[proc_banner_bg]="#E6E4DF"
+theme[proc_banner_fg]="#1A1918"
+theme[followed_bg]="#D4D4FA"
+theme[followed_fg]="#1A1918"

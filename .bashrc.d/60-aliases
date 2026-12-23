@@ -14,6 +14,7 @@ alias cat="bat -pp --theme=ansi"
 alias bat="bat --theme=ansi --tabs=4 --decorations never"
 
 # easy typed common things
+alias b="btop"
 alias c="clear"
 alias x="exit"
 alias python="python3"
