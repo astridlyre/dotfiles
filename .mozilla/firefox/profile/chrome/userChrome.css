@@ -1,145 +1,127 @@
-/* 
-┌─┐┬┌┬┐┌─┐┬  ┌─┐
-└─┐││││├─┘│  ├┤ 
-└─┘┴┴ ┴┴  ┴─┘└─┘
-┌─┐┌─┐─┐ ┬
-├┤ │ │┌┴┬┘
-└  └─┘┴ └─
-*/
-
-/*
- 
-┌─┐┌─┐┌┐┌┌─┐┬┌─┐┬ ┬┬─┐┌─┐┌┬┐┬┌─┐┌┐┌
-│  │ ││││├┤ ││ ┬│ │├┬┘├─┤ │ ││ ││││
-└─┘└─┘┘└┘└  ┴└─┘└─┘┴└─┴ ┴ ┴ ┴└─┘┘└┘
-*/
+/* Deepwhite for Firefox (written for 163, "Nova" design).
+ *
+ * Mostly sets Firefox's own colour variables, which survive updates better than
+ * styling its elements. Names come from tab.tokens.css and browser-shared.css:
+ * if something loses its colour after an update, look there for the new name. */
 
 :root {
-  --sfwindow: #16161c;
-  --sfsecondary: #1f1f28;
-  --sf-accent-color: #a98fd2;
-  --toolbar-bgcolor: var(--sfsecondary) !important;
-  --tabs-border-color: var(--sfsecondary) !important;
-  --lwt-sidebar-background-color: var(--sfwindow) !important;
-  --lwt-toolbar-field-focus: var(--sfsecondary) !important;
+  --dw-bg: #faf2eb;
+  --dw-fg: #1a1918;
+  --dw-surface: #e6e4df;
+  --dw-border: #b3b1ad;
+  --dw-muted: #595855;
+  --dw-select: #d4d4fa;
+  --dw-link: #0000a6;
+
+  /* Tab bar */
+  --toolbox-background-color: var(--dw-bg) !important;
+  --toolbox-background-color-inactive: var(--dw-bg) !important;
+  --toolbox-background-image: none !important;
+  --toolbox-text-color: var(--dw-fg) !important;
+  --toolbox-text-color-inactive: var(--dw-muted) !important;
+
+  /* Tabs: the current one is inverted */
   --tab-min-height: 24px !important;
+  --tab-background-color-hover: var(--dw-surface) !important;
+  --tab-background-color-selected: var(--dw-fg) !important;
+  --tab-text-color-selected: var(--dw-bg) !important;
+  --tab-border-color-accent: linear-gradient(var(--dw-fg), var(--dw-fg)) !important; /* has to be a gradient */
+  --tab-border-radius: 9px !important;
+  --tab-box-shadow-selected: none !important;
+
+  /* Toolbar and address bar */
+  --toolbar-background-color: var(--dw-bg) !important;
+  --toolbar-text-color: var(--dw-fg) !important;
+  --tabs-navbar-separator-color: transparent !important;
+  --urlbar-background-color: var(--dw-surface) !important;
+  --urlbar-background-color-focus: var(--dw-bg) !important;
+  --urlbar-background-border-focused: 1px solid var(--dw-fg) !important;
+  --urlbar-background-outline-focused: none !important;
+  --urlbar-background-border-radius: 9px !important;
+  --toolbarbutton-icon-fill: var(--dw-fg) !important;
+
+  /* Selected suggestion: the same blue tint as rofi and yazi */
+  --urlbarview-background-color-selected: var(--dw-select) !important;
+  --urlbarview-text-color-selected: var(--dw-fg) !important;
+
+  /* Sidebar, menus and panels */
+  --sidebar-background-color: var(--dw-bg) !important;
+  --sidebar-text-color: var(--dw-fg) !important;
+  --sidebar-border-color: var(--dw-border) !important;
+  --panel-background-color: var(--dw-bg) !important;
+  --panel-text-color: var(--dw-fg) !important;
+  --panel-border-color: var(--dw-fg) !important;
+
+  /* Page area: flush with the window, and cream while a page loads */
+  --tabpanel-background-color: var(--dw-bg) !important;
+  --chrome-content-separator-color: transparent !important;
+  --content-area-shadow: none !important;
+
+  /* Buttons and focus */
+  --color-accent-primary: var(--dw-fg) !important;
+  --button-text-color-primary: var(--dw-bg) !important;
+  --link-color: var(--dw-link) !important;
+  --focus-outline-color: var(--dw-fg) !important;
 }
 
 .browserContainer {
-  color: #ddd8bb !important;
-  background-color: #1f1f28 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  --content-scrollbar-inset-block: 0px !important;
+  --content-scrollbar-inset-inline-start: 0px !important;
+  --content-scrollbar-inset-inline-end: 0px !important;
 }
 
-html.browser_firefox app-root {
-  font-family: "Pragmata Pro Liga" !important;
-}
-
-html.browser_firefox app-root,
-html#uBO-popup-panel {
-  font-family: "Pragmata Pro Liga" !important;
-}
-
-/* 
-┌─┐┌─┐┬  ┌─┐┬─┐┌─┐
-│  │ ││  │ │├┬┘└─┐
-└─┘└─┘┴─┘└─┘┴└─└─┘ 
-*/
-
-#tabbrowser-tabs:not([movingtab])
-  > #tabbrowser-arrowscrollbox
-  > .tabbrowser-tab
-  > .tab-stack
-  > .tab-background[multiselected="true"],
-#tabbrowser-tabs:not([movingtab])
-  > #tabbrowser-arrowscrollbox
-  > .tabbrowser-tab
-  > .tab-stack
-  > .tab-background[selected="true"] {
-  background-image: none !important;
-  background-color: var(--toolbar-bgcolor) !important;
-}
-
-/* Inactive tabs color */
-#navigator-toolbox {
-  background-color: var(--sfwindow) !important;
-}
-
-/* Sidebar color  */
 #sidebar-box,
-.sidebar-placesTree {
-  background-color: var(--sfwindow) !important;
+#sidebar-box .sidebar-placesTree {
+  background-color: var(--dw-bg) !important;
+  color: var(--dw-fg) !important;
 }
 
-#eme-notification-icon[firstplay="true"] {
-  animation: none !important;
+/* Addresses in the suggestions */
+.urlbarView-url {
+  color: var(--dw-link) !important;
 }
 
-/* 
-┌┬┐┌─┐┬  ┌─┐┌┬┐┌─┐            
- ││├┤ │  ├┤  │ ├┤             
-─┴┘└─┘┴─┘└─┘ ┴ └─┘            
-┌─┐┌─┐┌┬┐┌─┐┌─┐┌┐┌┌─┐┌┐┌┌┬┐┌─┐
-│  │ ││││├─┘│ ││││├┤ │││ │ └─┐
-└─┘└─┘┴ ┴┴  └─┘┘└┘└─┘┘└┘ ┴ └─┘
-*/
-
-/* Tabs elements  */
-.tab-close-button {
-  display: none;
-}
-
-.tabbrowser-tab:not([pinned]) .tab-icon-image {
+/* Hidden: tab bar */
+.tab-close-button,
+#tabs-newtab-button,
+#alltabs-button {
   display: none !important;
 }
 
-#tabs-newtab-button {
-  padding-left: 0 !important;
-}
-
-/* Bookmarks bar  */
-.bookmark-item .toolbarbutton-icon {
-  display: none;
-}
-toolbarbutton.bookmark-item:not(.subviewbutton) {
-  min-width: 1.6em;
-}
-
-/* Toolbar  */
-#tracking-protection-icon-container,
-#star-button-box,
-#pageActionButton,
-#pageActionSeparator,
-#tabs-newtab-button,
+/* Hidden: toolbar */
 #back-button,
 #forward-button,
-.tab-secondary-label {
+#star-button-box,
+#tracking-protection-icon-container,
+#eme-notification-icon {
   display: none !important;
 }
 
-.urlbarView-url {
-  color: #ddd8bb !important;
+/* Bookmarks bar: text only */
+#PlacesToolbar .bookmark-item > .toolbarbutton-icon {
+  display: none !important;
 }
 
-/* Disable elements  */
-#eme-notification-icon,
+/* Hidden: page menu */
 #context-navigation,
+#context-sep-navigation,
 #context-savepage,
-#context-pocket,
 #context-sendpagetodevice,
 #context-selectall,
 #context-sendlinktodevice,
 #context-openlinkinusercontext-menu,
 #context-bookmarklink,
 #context-savelink,
-#context-savelinktopocket,
-#context-sendlinktodevice,
 #context-searchselect,
 #context-sendimage,
 #context-print-selection {
   display: none !important;
 }
 
-#pocket-cta-container,
+/* Hidden: tab menu */
 #context_bookmarkTab,
 #context_sendTabToDevice,
 #context_reopenInContainer,

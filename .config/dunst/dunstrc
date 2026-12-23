@@ -88,3 +88,8 @@
     timeout = 0
     # Show even while notifications are held during screen sharing (level 50)
     override_pause_level = 60
+
+# For jumping to the app that sent the last notification
+[remember_app]
+    summary = "*"
+    script = ~/.config/dunst/remember-app.sh

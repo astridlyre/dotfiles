@@ -48,11 +48,13 @@ tints for state and orange for the current item. No animations, shadows or blur.
 | `1` to `6`, `0` | go to a workspace (`SHIFT` moves the window there) |
 | `Return` | terminal |
 | `r` / `d` / `Tab` | run a command / open an app / find a window |
-| `b` / `e` / `n` | browser / files / network |
+| `b` / `s` / `m` | go to Firefox / Signal / Beekeeper, or start it |
+| `e` / `n` | files / network |
 | `` ` `` | scratch terminal |
 | `a` / `v` / `u` | mail / audio / Bluetooth |
 | `o` / `w` | tasks / logged hours |
-| `,` / `.` | dismiss / recall a notification |
+| `,` / `.` | dismiss / recall a notification (`SHIFT`+`.` goes to its app) |
+| `/` | list of all keys |
 | `p` | screenshot of an area (`SHIFT` copies it) |
 
 In foot, `CTRL+SHIFT+h` opens the scrollback in Neovim, and `CTRL+SHIFT+g` opens

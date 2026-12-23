@@ -1,48 +1,49 @@
-/* 
-┌─┐┬┌┬┐┌─┐┬  ┌─┐
-└─┐││││├─┘│  ├┤ 
-└─┘┴┴ ┴┴  ┴─┘└─┘
-┌─┐┌─┐─┐ ┬      
-├┤ │ │┌┴┬┘      
-└  └─┘┴ └─
-by Miguel Avila
-*/
+/* Deepwhite for Firefox's own pages, reader view and extension pop-ups */
 
 :root {
   scrollbar-width: thin !important;
-  scrollbar-color: #16161c #3c3c51;
+  scrollbar-color: #807e79 #faf2eb !important; /* thumb, track */
 }
 
-@-moz-document url(about:privatebrowsing) {
+/* Settings, new tab, about:config, the sidebar and so on */
+@-moz-document url-prefix("about:"), url-prefix("chrome://browser/content/") {
   :root {
-    scrollbar-width: none !important;
+    --background-color-canvas: #faf2eb !important;
+    --background-color-box: #faf2eb !important;
+    --card-background-color: #faf2eb !important;
+    --text-color: #1a1918 !important;
+    --text-color-deemphasized: #595855 !important;
+    --link-color: #0000a6 !important;
+    --link-color-hover: #0000a6 !important;
+    --link-color-visited: #0000a6 !important;
+    --color-accent-primary: #1a1918 !important;
+    --button-text-color-primary: #faf2eb !important;
+    --button-background-color: #e6e4df !important;
+    --button-border-color: #b3b1ad !important;
+    --focus-outline-color: #1a1918 !important;
+    --sidebar-background-color: #faf2eb !important;
   }
 }
 
-@-moz-document url-prefix(about:blank), url-prefix(about:newtab), url-prefix(about:config), url-prefix(about:preferences) {
+/* Blank and new tabs: never flash white */
+@-moz-document url-prefix("about:blank"), url-prefix("about:newtab"), url-prefix("about:home") {
   html:not(#ublock0-epicker),
-  html:not(#ublock0-epicker) body,
-  #newtab-customize-overlay {
-    background: #16161c !important;
-    color: #ddd8bb !important;
+  html:not(#ublock0-epicker) body {
+    background: #faf2eb !important;
+    color: #1a1918 !important;
   }
 }
 
-@-moz-document url(about:newtab), url(about:home), url(about:config), url(about:preferences) {
-  body {
-    background-color: #16161c !important;
-    color: #ddd8bb !important;
-  }
-}
-
+/* Reader view, dark setting */
 body.dark.serif,
 body.dark.sans-serif {
-  font-family: "Pragmata Pro Liga" !important;
-  background-color: #1f1f28 !important;
-  color: #ddd8bb !important;
+  font-family: "PragmataPro Liga" !important;
+  background-color: #faf2eb !important;
+  color: #1a1918 !important;
 }
 
+/* Bitwarden and uBlock Origin pop-ups */
 html.browser_firefox app-root,
 html#uBO-popup-panel {
-  font-family: "Pragmata Pro Liga" !important;
+  font-family: "PragmataPro Liga" !important;
 }
