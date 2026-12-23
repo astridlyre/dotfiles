@@ -307,3 +307,14 @@ window#waybar.hidden {
   background: @red;
   color: @base;
 }
+
+#custom-vpn.on,
+#custom-vpn.blocked {
+  padding: 0 8px;
+}
+
+/* The connection is gone and the kill switch holds */
+#custom-vpn.blocked {
+  background: @red;
+  color: @base;
+}

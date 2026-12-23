@@ -1,30 +1,279 @@
-#! /bin/bash
+#!/bin/bash
+# WireGuard VPN with a kill switch, for any provider that offers plain .conf files.
+# While connected, and until "vpn off", nothing leaves except through the VPN.
+set -uo pipefail
 
-declare -a servers
+usage() {
+	cat <<-'EOF'
+		usage: vpn                 pick a server and connect
+		       vpn NAME            connect to a server
+		       vpn off             disconnect, and allow normal traffic again
+		       vpn status          what is connected
+		       vpn import          copy the WireGuard connections in NetworkManager
+		       vpn add FILE...     add WireGuard files from your provider
+		       vpn test            cut the connection on purpose, and check that nothing gets out
+	EOF
+}
 
-while read -r server; do
-	servers+=("$server")
-done <<<"$(find "${HOME}/.openvpn" -type f -name "*-${1}*.ovpn")"
+dev=vpn                    # network interface
+servers=/etc/vpn           # NAME.conf. You can see the names, only root can read the files.
+state=/run/vpn
+self=$(readlink -f "$0")
 
-echo "Server Options:"
+die() { echo "vpn: $*" >&2; exit 1; }
+is_up() { [[ -e /sys/class/net/$dev ]]; }
+locked() { [[ -e $state/name ]]; }
+names() { find "$servers" -maxdepth 1 -name '*.conf' -printf '%f\n' 2>/dev/null | sed 's/\.conf$//' | sort; }
 
-declare -i n
+##### As root #####
 
-n=0
+# Only the settings a connection needs. A .conf file can also hold commands that
+# wg-quick would run as root (PostUp and such), so anything else is left out.
+clean_config() { # file, address of the server
+	awk -v endpoint="$2" '
+		{ gsub(/\r/, "") }
+		/^\[(Interface|Peer)\]$/ { print; next }
+		match($0, /^[ \t]*(PrivateKey|Address|DNS|MTU|PublicKey|PresharedKey|PersistentKeepalive)[ \t]*=/) { print; next }
+		/^[ \t]*Endpoint[ \t]*=/ { print "Endpoint = " endpoint; print "AllowedIPs = 0.0.0.0/0, ::/0" }
+	' "$1"
+}
 
-echo
+# The server as IP:PORT. Names are looked up now, as that is impossible once locked.
+endpoint_of() {
+	local endpoint host port
+	endpoint=$(sed -n 's/\r$//; s/^[ \t]*Endpoint[ \t]*=[ \t]*//p' "$1" | head -1)
+	host=${endpoint%:*} port=${endpoint##*:}
+	[[ $port =~ ^[0-9]+$ ]] || return 1
+	if [[ ! $host =~ ^[0-9.]+$ && $host != \[* ]]; then
+		host=$(getent ahostsv4 "$host" | awk 'NR == 1 { print $1 }')
+	fi
+	[[ $host ]] && echo "$host:$port"
+}
 
-for server in "${servers[@]}"; do
-	n=$((n + 1))
-	printf "%d) %s\n" "$n" "$server"
-done
+# The kill switch. It doesn't depend on the tunnel, so it holds when that fails.
+lock_rules() { # IP:PORT
+	local ip=${1%:*} port=${1##*:} family=ip
+	[[ $ip == \[* ]] && family=ip6 ip=${ip//[\[\]]/}
+	cat <<-EOF
+		table inet vpn_lock
+		delete table inet vpn_lock
+		table inet vpn_lock {
+			chain output {
+				type filter hook output priority 0; policy drop;
+				oifname { "lo", "$dev" } accept
+				$family daddr $ip udp dport $port accept comment "the VPN server"
+				udp sport 68 udp dport 67 accept comment "getting an address"
+				udp sport 546 udp dport 547 accept
+				icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert } accept
+				meta l4proto { tcp, udp } th dport { 53, 853 } reject comment "no DNS outside the VPN"
+				ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 224.0.0.0/4 } accept comment "home network"
+				ip6 daddr { fe80::/10, fc00::/7, ff02::/16 } accept
+				reject with icmpx type admin-prohibited
+			}
+			chain forward {
+				type filter hook forward priority 0; policy drop;
+				oifname "$dev" accept comment "containers use the VPN too"
+				oifname "docker*" accept
+				oifname "br-*" accept
+				oifname "veth*" accept
+				oifname "virbr*" accept
+			}
+			chain input {
+				type filter hook input priority 0; policy accept;
+				iifname != "$dev" accept
+				ct state established,related accept
+				meta l4proto { icmp, icmpv6 } accept
+				drop
+			}
+		}
+	EOF
+}
 
-echo
+unlock() {
+	nft delete table inet vpn_lock 2>/dev/null
+	rm -f /run/vpn/name /run/vpn/vpn.conf
+}
 
-read -rp "Select a server: " server
+tunnel_down() { is_up && wg-quick down "$state/$dev.conf" >/dev/null 2>&1; is_up && ip link delete "$dev"; ! is_up; }
 
-server="${servers[$((server - 1))]}"
+answers() { # does the server answer?
+	local _
+	for _ in {1..8}; do
+		ping -c 1 -W 1 -I "$dev" 1.1.1.1 >/dev/null 2>&1
+		(($(wg show "$dev" latest-handshakes | awk '{ print $2 }') > 0)) && return 0
+	done
+	return 1
+}
 
-printf "Connecting to %s...\n" "${server}"
+root_up() {
+	local name=$1 file="$servers/$1.conf" endpoint was_locked=0
+	[[ -f $file ]] || die "no server called '$name'"
+	locked && was_locked=1
+	endpoint=$(endpoint_of "$file") || die "could not find the server's address in $name.conf"
 
-sudo openvpn --config "${server}" --auth-user-pass "${HOME}/.openvpn/creds.txt"
+	umask 022
+	install -d -m 755 "$state" # vpn status and waybar read it, whatever root's umask is
+	tunnel_down
+	(umask 077 && clean_config "$file" "$endpoint" >"$state/$dev.conf")
+	lock_rules "$endpoint" | nft -f - || { ((was_locked)) || unlock; die "could not set the kill switch, so not connecting"; }
+	echo "$name" >"$state/name"
+	nm_tunnels_down
+
+	if wg-quick up "$state/$dev.conf" >"$state/log" 2>&1 && answers; then
+		echo "Connected to $name"
+		return 0
+	fi
+	tail -n 3 "$state/log" >&2
+	tunnel_down
+	if ((was_locked)); then
+		die "$name doesn't answer. Still blocking all traffic: pick another server, or run: vpn off"
+	fi
+	unlock
+	die "$name doesn't answer. Not connected."
+}
+
+root_off() { tunnel_down; unlock; echo "Disconnected, normal traffic is allowed"; }
+
+# A NetworkManager profile as a WireGuard file
+convert_profile() {
+	awk -F= '
+		function value() { return substr($0, index($0, "=") + 1) }
+		/^\[/ {
+			section = $0
+			if (section ~ /^\[wireguard-peer\./) { peer = substr(section, 17); sub(/\]$/, "", peer) }
+			next
+		}
+		section == "[wireguard]" && $1 == "private-key" { key = value() }
+		section == "[wireguard]" && $1 == "mtu" { mtu = value() }
+		section ~ /^\[wireguard-peer/ && $1 == "endpoint" { endpoint = value() }
+		section ~ /^\[wireguard-peer/ && $1 == "preshared-key" { shared = value() }
+		section ~ /^\[wireguard-peer/ && $1 == "persistent-keepalive" { keepalive = value() }
+		section ~ /^\[ipv[46]\]$/ && $1 ~ /^address[0-9]*$/ { split(value(), part, ","); address = address (address ? ", " : "") part[1] }
+		section ~ /^\[ipv[46]\]$/ && $1 == "dns" { list = value(); gsub(/;+$/, "", list); gsub(/;/, ", ", list); if (list) dns = dns (dns ? ", " : "") list }
+		END {
+			if (!key || !peer || !endpoint || !address) exit 1
+			print "[Interface]\nPrivateKey = " key "\nAddress = " address
+			if (dns) print "DNS = " dns
+			if (mtu + 0) print "MTU = " mtu
+			print "\n[Peer]\nPublicKey = " peer
+			if (shared) print "PresharedKey = " shared
+			print "Endpoint = " endpoint
+			if (keepalive + 0) print "PersistentKeepalive = " keepalive
+		}
+	' "$1"
+}
+
+root_import() {
+	local profile id name found=0
+	install -d -m 755 "$servers"
+	for profile in /etc/NetworkManager/system-connections/*; do
+		grep -qx 'type=wireguard' "$profile" 2>/dev/null || continue
+		found=1
+		id=$(sed -n 's/^id=//p' "$profile" | head -1)
+		name=$(tr -c 'A-Za-z0-9_.\n-' '-' <<<"$id")
+		if ! (umask 077 && convert_profile "$profile" >"$servers/$name.new"); then
+			echo "Skipped $id: its key or address isn't in the profile" >&2
+			rm -f "$servers/$name.new"
+			continue
+		fi
+		mv "$servers/$name.new" "$servers/$name.conf"
+		# Two of them connecting at once would get in each other's way
+		nmcli connection modify "$id" connection.autoconnect no 2>/dev/null
+		echo "Imported $id"
+	done
+	((found)) || die "NetworkManager has no WireGuard connections"
+}
+
+nm_tunnels_down() {
+	local uuid type device
+	while IFS=: read -r uuid type device; do
+		[[ $type == wireguard && $device != "$dev" ]] && nmcli connection down "$uuid" >/dev/null 2>&1
+	done < <(nmcli -t -f UUID,TYPE,DEVICE connection show --active 2>/dev/null)
+}
+
+root_add() {
+	local file name
+	install -d -m 755 "$servers"
+	for file in "$@"; do
+		name=$(basename "$file" .conf | tr -c 'A-Za-z0-9_.\n-' '-')
+		[[ $name != -* ]] && grep -q '^\[Peer\]' "$file" && endpoint_of "$file" >/dev/null || { echo "Skipped $file: not a WireGuard file I can use" >&2; continue; }
+		install -m 600 "$file" "$servers/$name.conf" && echo "Added $name"
+	done
+}
+
+root_test() {
+	local bad=0 name outside gateway url=https://1.1.1.1/cdn-cgi/trace
+	locked && is_up || die "connect first"
+	name=$(<"$state/name")
+	read -r gateway outside < <(ip -4 route show default table main | awk '{ for (i = 1; i < NF; i++) { if ($i == "via") g = $(i + 1); if ($i == "dev") d = $(i + 1) } print g, d; exit }')
+	[[ $outside ]] || die "no normal network connection to test against"
+
+	try() { curl -s -o /dev/null -m 4 "$@"; }
+	reach() { timeout 4 bash -c "exec 3<>/dev/tcp/$1/$2" 2>/dev/null; }
+	look_up() { getent ahosts "$1" >/dev/null; }
+	expect() { # works|blocked, what, command...
+		local want=$1 what=$2 got=blocked
+		shift 2
+		"$@" && got=works
+		if [[ $got == "$want" ]]; then echo "  ok    $what: $got"; else echo "  FAIL  $what: $got"; bad=1; fi
+	}
+
+	echo "Connected to $name. Trying to get out through $outside instead:"
+	expect works "through the VPN" try "$url"
+	expect blocked "around the VPN" try --interface "$outside" "$url"
+	expect blocked "around the VPN, IPv6" try --interface "$outside" "https://[2606:4700:4700::1111]/cdn-cgi/trace"
+	expect blocked "DNS to your router" reach "$gateway" 53
+	expect works "looking up names" look_up example.com
+	echo "Cutting the connection:"
+	ip link delete "$dev"
+	expect blocked "without the VPN" try "$url"
+	expect blocked "without the VPN, IPv6" try "https://[2606:4700:4700::1111]/cdn-cgi/trace"
+	echo "Connecting again:"
+	(root_up "$name") || bad=1
+	((bad)) && die "the kill switch does NOT work properly, don't rely on it"
+	echo "All good: nothing got out."
+}
+
+##### As you #####
+
+as_root() { sudo "$self" --root "$@"; }
+
+pick() {
+	local current
+	current=$(cat "$state/name" 2>/dev/null)
+	names | fzf --height 40% --reverse --prompt 'vpn> ' --header "${current:+Connected: $current}"
+}
+
+status() {
+	if ! locked; then echo "Not connected"; return 1; fi
+	if is_up; then echo "Connected to $(<"$state/name")"; else echo "Connection lost, all traffic is blocked. Run: vpn, or: vpn off"; fi
+	return 0
+}
+
+waybar() { # nothing while not connected
+	locked || { echo '{"text": ""}'; return; }
+	if is_up; then printf '{"text": "󰖂 %s", "class": "on"}\n' "$(<"$state/name")"
+	else echo '{"text": "󰖂 blocked", "class": "blocked"}'; fi
+}
+
+case "${1:-}" in
+--root)
+	((EUID == 0)) || die "--root is for internal use"
+	action=$2
+	shift 2
+	case "$action" in up | off | add | import | test) "root_$action" "$@" ;; esac
+	;;
+"")
+	[[ $(names) ]] || die "no servers yet. Run: vpn import, or: vpn add FILE..."
+	name=$(pick) && as_root up "$name"
+	;;
+off) as_root off ;;
+status) status ;;
+add) shift; (($#)) || { usage; exit 1; }; as_root add "$@" ;;
+import) as_root import ;;
+test) as_root test ;;
+waybar) waybar ;;
+-h | --help | help) usage ;;
+-*) usage; exit 1 ;;
+*) as_root up "$1" ;;
+esac

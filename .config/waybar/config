@@ -13,11 +13,18 @@
 	"modules-left": ["hyprland/workspaces#num"],
 	"modules-center": ["custom/clock", "idle_inhibitor", "custom/voxtype"],
 	"modules-right": [
+		"custom/vpn",
 		"custom/docker",
 		"group/laptop",
 		"pulseaudio",
 		"network"
 	],
+	"custom/vpn": {
+		"exec": "vpn waybar",
+		"return-type": "json",
+		"interval": 5,
+		"tooltip": false
+	},
 	"custom/voxtype": {
 		"exec": "voxtype status --follow --format json",
 		"return-type": "json",
