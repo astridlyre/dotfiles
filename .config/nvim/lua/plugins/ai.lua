@@ -2,9 +2,8 @@ return {
 	{
 		"zbirenbaum/copilot.lua",
 		branch = 'master',
-		cmd = "Copilot",
+		cmd = "Copilot", -- off until <leader>ct, see moonlight/copilot.fnl
 		build = ":Copilot auth",
-		event = "InsertEnter",
 		config = function()
 			local copilot = require("copilot")
 			local panel = require("copilot.panel")
@@ -13,9 +12,10 @@ return {
 			copilot.setup({
 				suggestion = { enabled = false },
 				panel = { enabled = false },
+				-- Files with secrets are never sent, see moonlight/sensitive.fnl
+				should_attach = function(bufnr) return require("moonlight.copilot").allowed(bufnr) end,
 				-- copilot_model = 'gpt-41-copilot',
 				server_opts_overrides = {
-					trace = "verbose",
 					settings = {
 						advanced = {
 							inlineSuggestCount = 3, -- #completions for getCompletions
@@ -59,6 +59,13 @@ return {
 						gp.Prompt(params, gp.Target.enew("markdown"), agent, template)
 					end,
 					Commit = function(gp, params)
+						local sensitive = require("moonlight.sensitive")["sensitive?"]
+						local staged = vim.fn.systemlist("git diff --staged --name-only")
+						local private = vim.tbl_filter(sensitive, staged)
+						if #private > 0 then
+							vim.notify("Not sent, these may hold secrets: " .. table.concat(private, ", "), vim.log.levels.WARN)
+							return
+						end
 						local git_changes = vim.fn.system("git diff --staged")
 
 						local template = "I have the following code changes in my git staged:\n\n" ..

@@ -168,6 +168,8 @@ return {
 					copilot = {
 						name = "Copilot",
 						module = "blink-cmp-copilot",
+						-- Also keeps blink from loading Copilot by itself
+						enabled = function() return require("moonlight.copilot").allowed() end,
 						score_offset = 100,
 						async = true,
 						max_items = 2,

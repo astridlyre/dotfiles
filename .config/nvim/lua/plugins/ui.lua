@@ -35,7 +35,7 @@ return {
 							'%<', -- Mark general truncate point
 							{ hl = 'MiniStatuslineFilename', strings = { filename } },
 							'%=', -- End left alignment
-							{ hl = mode_hl,                  strings = { search, location } },
+							{ hl = mode_hl,                  strings = { require("moonlight.copilot").allowed() and "copilot" or "", search, location } },
 						})
 					end,
 					inactive = nil

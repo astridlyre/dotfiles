@@ -42,23 +42,28 @@ local function _7_()
   end
 end
 with_augroup("nocursorline", {"WinLeave", "BufLeave", "InsertEnter"}, {callback = _7_})
-local function _9_()
+local function _9_(event)
+  local sensitive = require("moonlight.sensitive")
+  return sensitive["protect-buffer"](event.buf)
+end
+with_augroup("sensitive_files", {"BufReadPre", "BufNewFile", "BufFilePost"}, {callback = _9_})
+local function _10_()
   return vim.cmd("tabdo wincmd =")
 end
-with_augroup("winresize", "VimResized", {callback = _9_})
-local function _10_(event)
+with_augroup("winresize", "VimResized", {callback = _10_})
+local function _11_(event)
   core["assoc-in"](vim.bo, {event.buf, "buflisted"}, false)
   return vim.api.nvim_buf_set_keymap(event.buf, "n", "q", "<Cmd>close<CR>", {silent = true, desc = "Close buffer"})
 end
-with_augroup("close_with_q", "FileType", {pattern = {"copilot", "help", "lspinfo", "nofile", "notify", "PlenaryTestPopup", "prompt", "qf", "query", "spectre_panel", "startuptime", "terminal", "toggleterm", "tsplayground"}, callback = _10_})
-local function _11_()
+with_augroup("close_with_q", "FileType", {pattern = {"copilot", "help", "lspinfo", "nofile", "notify", "PlenaryTestPopup", "prompt", "qf", "query", "spectre_panel", "startuptime", "terminal", "toggleterm", "tsplayground"}, callback = _11_})
+local function _12_()
   vim.wo.wrap = true
   vim.wo.spell = true
   return nil
 end
-with_augroup("wrap_spell", "FileType", {pattern = {"gitcommit", "markdown"}, callback = _11_})
-local function _12_()
+with_augroup("wrap_spell", "FileType", {pattern = {"gitcommit", "markdown"}, callback = _12_})
+local function _13_()
   return vim.hl.hl_op({higroup = "IncSearch", timeout = 200})
 end
-with_augroup("hl_op", "TextYankPost", {callback = _12_})
+with_augroup("hl_op", "TextYankPost", {callback = _13_})
 return with_augroup("lilypond", "BufEnter", {command = "syntax sync fromstart", pattern = {"*.ly", "*.ily", "*.tex"}})

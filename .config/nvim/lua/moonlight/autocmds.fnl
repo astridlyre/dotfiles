@@ -39,6 +39,13 @@
                (when vim.wo.cursorline
                  (set vim.wo.cursorline false)))})
 
+;; Keep files with secrets out of undo and swap files
+(with-augroup :sensitive_files
+  [:BufReadPre :BufNewFile :BufFilePost]
+  {:callback (fn [event]
+               (let [sensitive (require :moonlight.sensitive)]
+                 (sensitive.protect-buffer event.buf)))})
+
 ;; Equalize window sizes when resizing Vim window
 (with-augroup :winresize
   :VimResized
