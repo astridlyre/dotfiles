@@ -1,4 +1,4 @@
-# imv — installed by apply-theme.bb (Deepwhite)
+# imv (Deepwhite)
 [options]
 background = faf2eb
 overlay_font = PragmataPro Mono Liga:13

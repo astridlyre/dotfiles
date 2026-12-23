@@ -1,4 +1,4 @@
-# yazi settings — installed by apply-theme.bb
+# yazi settings
 
 [opener]
 # imv-dir: one file -> browse its whole folder starting there; several -> just those.

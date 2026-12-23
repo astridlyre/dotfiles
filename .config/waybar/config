@@ -4,6 +4,7 @@
 	"exclusive": true,
 	"passthrough": false,
 	"position": "top",
+	"height": 28,
 	"spacing": 0,
 	"fixed-center": true,
 	"ipc": true,
@@ -11,13 +12,15 @@
 	"margin-left": 0,
 	"margin-right": 0,
 	"modules-left": ["hyprland/workspaces#num"],
-	"modules-center": ["custom/clock", "idle_inhibitor", "custom/voxtype"],
+	"modules-center": ["custom/voxtype"],
 	"modules-right": [
+		"idle_inhibitor",
 		"custom/vpn",
 		"custom/docker",
 		"group/laptop",
 		"pulseaudio",
-		"network"
+		"network",
+		"custom/clock"
 	],
 	"custom/vpn": {
 		"exec": "vpn waybar",
@@ -50,7 +53,8 @@
 	    "7" : "07",
 	    "8" : "08",
 	    "9" : "09",
-	    "10" : "10"
+	    "10" : "10",
+	    "external" : "ext"
 	  },
 	  "persistent-workspaces" : {
 	    "1" : [ ],

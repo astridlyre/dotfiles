@@ -3,16 +3,18 @@
 @define-color surface0 #E6E4DF; /* base6 - subtle surface */
 @define-color surface2 #B3B1AD; /* base4 - muted UI elements */
 @define-color overlay0 #807E79; /* base2 - subdued text/icons */
+@define-color subtext #595855; /* secondary text */
 @define-color red #AA0000; /* hsv(360, 100%, 65%) */
 @define-color magenta #8100C1; /* hsv(320, 100%, 65%) - pink */
 @define-color blue #0000A6; /* hsv(240, 100%, 65%) */
 @define-color orange #F27900;
+@define-color orange_tint #FAC68C; /* current workspace */
 
 * {
   font-family:
     "PragmataProMonoLiga Nerd Font", "JetBrainsMono Nerd Font", "JetBrainsMono Nerd Font Mono",
     "JetBrainsMono NF", "Symbols Nerd Font", "Symbols Nerd Font Mono", monospace;
-  font-weight: bold;
+  font-weight: normal;
   min-height: 0;
   /* No animations, including the ones from the GTK theme */
   transition: none;
@@ -22,8 +24,10 @@
   padding: 0px;
 }
 
+/* No bar of its own: the text sits on the desktop colour */
 window#waybar {
-  background: @base;
+  background: transparent;
+  color: @subtext;
   border-radius: 0px;
 }
 
@@ -39,7 +43,7 @@ window#waybar.hidden {
 .modules-left,
 .modules-center,
 .modules-right {
-  background: @base;
+  background: transparent;
   border: 0;
   padding-top: 0px;
   padding-bottom: 0px;
@@ -105,25 +109,29 @@ window#waybar.hidden {
 #custom-weather.sunnyDay {
   padding-top: 0px;
   padding-bottom: 0px;
-  padding-right: 8px;
-  padding-left: 8px;
+  padding-right: 14px;
+  padding-left: 14px;
 }
 
 #custom-docker {
-  color: @text;
+  color: @subtext;
 }
 
 #idle_inhibitor {
+  color: @overlay0;
+}
+
+#idle_inhibitor.activated {
   color: @text;
 }
 
 #bluetooth,
 #backlight {
-  color: @text;
+  color: @subtext;
 }
 
 #battery {
-  color: @text;
+  color: @subtext;
 }
 
 #battery.critical:not(.charging) {
@@ -131,9 +139,16 @@ window#waybar.hidden {
   color: @base;
 }
 
+/* Set apart by space, weight and a short line that doesn't touch the edges */
 #clock,
 #custom-clock {
+  margin-left: 14px;
+  padding-left: 28px;
+  padding-right: 18px;
   color: @text;
+  font-weight: bold;
+  background: linear-gradient(@surface2, @surface2) no-repeat left center;
+  background-size: 1px 14px;
 }
 
 #cpu {
@@ -197,11 +212,11 @@ window#waybar.hidden {
 }
 
 #pulseaudio {
-  color: @text;
+  color: @subtext;
 }
 
 #pulseaudio.bluetooth {
-  color: @text;
+  color: @subtext;
 }
 #pulseaudio.muted {
   color: @red;
@@ -216,12 +231,11 @@ window#waybar.hidden {
 }
 
 #network {
-  color: @text;
+  color: @subtext;
 }
 #network.disconnected,
 #network.disabled {
-  background-color: @surface0;
-  color: @text;
+  color: @red;
 }
 #pulseaudio-slider slider {
   min-width: 0px;
@@ -263,44 +277,55 @@ window#waybar.hidden {
   border-radius: 5px;
 }
 
-/* >>> apply-theme.bb: workspaces + clock (edit in ~/projects/perf/theme/waybar) */
+/* Workspaces */
+/* Line up with the windows below: same as gaps_out in hyprland.lua */
+.modules-left {
+  padding-left: 4px;
+}
+/* The whole button can be clicked; the label inside it draws the shape */
 #workspaces.num button {
-  padding: 0 24px;
-  margin: 0 0px;
+  padding: 0;
+  margin: 0;
+  border: 0;
   border-radius: 0;
   box-shadow: none;
-  background: @surface0;
+  text-shadow: none;
+  background: transparent;
   color: @text;
+}
+/* 72 x 24px, three times as wide as tall, with the theme's small radius.
+   The padding is for longer names, such as "external". */
+#workspaces.num button label {
+  min-width: 52px;
+  min-height: 24px;
+  padding: 0 10px;
+  margin: 2px;
+  border-radius: 9px;
+}
+#workspaces.num button:first-child label {
+  margin-left: 0;
 }
 #workspaces.num button.empty {
   color: @overlay0;
-  background: transparent;
 }
-#workspaces.num button.active {
-  background: @orange;
+#workspaces.num button:hover label {
+  background: @base;
+}
+#workspaces.num button.active label {
+  background: @orange_tint;
   color: @text;
+  font-weight: bold;
 }
-#workspaces.num button.urgent {
+#workspaces.num button.urgent label {
   background: #fad4d4;
   color: @text;
 }
-#workspaces.num button:hover {
-  background: @surface0;
-  color: @text;
-}
-#workspaces.num button.active:hover {
-  background: @orange;
-}
-#clock.cal,
-#custom-clock.cal {
-  padding: 0 16px;
-}
-/* <<< apply-theme.bb */
 
 /* Dictation: only visible while in use */
 #custom-voxtype.recording,
 #custom-voxtype.transcribing {
-  padding: 0 8px;
+  padding: 0 14px;
+  color: @text;
 }
 
 #custom-voxtype.recording {
@@ -310,7 +335,7 @@ window#waybar.hidden {
 
 #custom-vpn.on,
 #custom-vpn.blocked {
-  padding: 0 8px;
+  padding: 0 14px;
 }
 
 /* The connection is gone and the kill switch holds */

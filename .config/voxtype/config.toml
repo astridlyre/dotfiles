@@ -1,4 +1,4 @@
-# Dictation: SUPER+S starts and stops, SUPER+SHIFT+S throws it away (hyprland.lua).
+# Dictation: SUPER+Space starts and stops, SUPER+SHIFT+Space throws it away (hyprland.lua).
 # Everything runs on this computer. After a change: pkill voxtype, then start it again.
 engine = "parakeet"
 state_file = "auto" # for waybar

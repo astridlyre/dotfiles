@@ -172,32 +172,32 @@ local shot    = "~/.config/hypr/scripts/shot.sh"
 
 -- Key, description for the list on SUPER+/ (scripts/keys.sh), action
 each({
-	{ mainMod .. " + Return",          "Terminal",                               hl.dsp.exec_cmd(terminal) },
-	{ mainMod .. " + Q",               "Close window",                           hl.dsp.window.close() },
-	{ mainMod .. " + T",               "Float or tile window",                   hl.dsp.window.float({ action = "toggle" }) },
-	{ mainMod .. " + R",               "Run a command",                          hl.dsp.exec_cmd(menu) },
-	{ mainMod .. " + N",               "Network",                                hl.dsp.exec_cmd("pkill -x rofi; while pgrep -x rofi >/dev/null; do sleep 0.02; done; networkmanager_dmenu") },
-	{ mainMod .. " + E",               "Files",                                  hl.dsp.exec_cmd(file_manager) },
-	{ mainMod .. " + Backspace",       "Lock screen",                            hl.dsp.exec_cmd("loginctl lock-session") },
+	{ mainMod .. " + Return",        "Terminal",                              hl.dsp.exec_cmd(terminal) },
+	{ mainMod .. " + Q",             "Close window",                          hl.dsp.window.close() },
+	{ mainMod .. " + T",             "Float or tile window",                  hl.dsp.window.float({ action = "toggle" }) },
+	{ mainMod .. " + R",             "Run a command",                         hl.dsp.exec_cmd(menu) },
+	{ mainMod .. " + N",             "Network",                               hl.dsp.exec_cmd("pkill -x rofi; while pgrep -x rofi >/dev/null; do sleep 0.02; done; networkmanager_dmenu") },
+	{ mainMod .. " + E",             "Files",                                 hl.dsp.exec_cmd(file_manager) },
+	{ mainMod .. " + Backspace",     "Lock screen",                           hl.dsp.exec_cmd("loginctl lock-session") },
 
-	{ mainMod .. " + Tab",             "Find a window",                          hl.dsp.exec_cmd("rofi-only -i -show window") },
-	{ mainMod .. " + D",               "Open an app",                            hl.dsp.exec_cmd("rofi-only -i -show drun -modi drun,filebrowser,run,window") },
+	{ mainMod .. " + Tab",           "Find a window",                         hl.dsp.exec_cmd("rofi-only -i -show window") },
+	{ mainMod .. " + D",             "Open an app",                           hl.dsp.exec_cmd("rofi-only -i -show drun -modi drun,filebrowser,run,window") },
 
-	{ mainMod .. " + SHIFT + X",       "Log out",                                hl.dsp.exec_cmd([[command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()']]) },
+	{ mainMod .. " + SHIFT + X",     "Log out",                               hl.dsp.exec_cmd([[command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()']]) },
 
-	{ mainMod .. " + comma",           "Notification: dismiss",                  hl.dsp.exec_cmd("dunstctl close") },
-	{ mainMod .. " + SHIFT + comma",   "Notification: dismiss all",              hl.dsp.exec_cmd("dunstctl close-all") },
-	{ mainMod .. " + period",          "Notification: bring back the last one",  hl.dsp.exec_cmd("dunstctl history-pop") },
+	{ mainMod .. " + comma",         "Notification: dismiss",                 hl.dsp.exec_cmd("dunstctl close") },
+	{ mainMod .. " + SHIFT + comma", "Notification: dismiss all",             hl.dsp.exec_cmd("dunstctl close-all") },
+	{ mainMod .. " + period",        "Notification: bring back the last one", hl.dsp.exec_cmd("dunstctl history-pop") },
 
-	{ "Print",                         "Screenshot: monitor",                    hl.dsp.exec_cmd(shot .. " screen") },
-	{ mainMod .. " + P",               "Screenshot: area or window",             hl.dsp.exec_cmd(shot .. " area") },
-	{ mainMod .. " + SHIFT + P",       "Screenshot: area, copy without saving",  hl.dsp.exec_cmd(shot .. " copy") },
-	{ mainMod .. " + CTRL + P",        "Screenshot: copy the text in an area",   hl.dsp.exec_cmd(shot .. " text") },
+	{ "Print",                       "Screenshot: monitor",                   hl.dsp.exec_cmd(shot .. " screen") },
+	{ mainMod .. " + P",             "Screenshot: area or window",            hl.dsp.exec_cmd(shot .. " area") },
+	{ mainMod .. " + SHIFT + P",     "Screenshot: area, copy without saving", hl.dsp.exec_cmd(shot .. " copy") },
+	{ mainMod .. " + CTRL + P",      "Screenshot: copy the text in an area",  hl.dsp.exec_cmd(shot .. " text") },
 
-	{ mainMod .. " + S",               "Dictate: start, or stop and type",       hl.dsp.exec_cmd("voxtype record toggle") },
-	{ mainMod .. " + SHIFT + S",       "Dictate: throw away",                    hl.dsp.exec_cmd("voxtype record cancel") },
+	{ mainMod .. " + space",         "Dictate: start, or stop and type",      hl.dsp.exec_cmd("voxtype record toggle") },
+	{ mainMod .. " + SHIFT + space", "Dictate: throw away",                   hl.dsp.exec_cmd("voxtype record cancel") },
 
-	{ mainMod .. " + slash",           "This list",                              hl.dsp.exec_cmd("~/.config/hypr/scripts/keys.sh") },
+	{ mainMod .. " + slash",         "This list",                             hl.dsp.exec_cmd("~/.config/hypr/scripts/keys.sh") },
 }, function(bind)
 	hl.bind(bind[1], bind[3], { description = bind[2] })
 end)
@@ -207,18 +207,18 @@ each({
 	{ mainMod .. " + mouse_down",        hl.dsp.focus({ workspace = "e+1" }) },
 	{ mainMod .. " + mouse_up",          hl.dsp.focus({ workspace = "e-1" }) },
 
-	{ mainMod .. " + SHIFT + mouse:272", hl.dsp.window.drag(),                                                                                            { mouse = true } },
-	{ mainMod .. " + SHIFT + mouse:273", hl.dsp.window.resize(),                                                                                          { mouse = true } },
+	{ mainMod .. " + SHIFT + mouse:272", hl.dsp.window.drag(),                       { mouse = true } },
+	{ mainMod .. " + SHIFT + mouse:273", hl.dsp.window.resize(),                     { mouse = true } },
 
-	{ "XF86MonBrightnessUp",             hl.dsp.exec_cmd(osd .. " brightness up"),                                                                        { locked = true, repeating = true } },
-	{ "XF86MonBrightnessDown",           hl.dsp.exec_cmd(osd .. " brightness down"),                                                                      { locked = true, repeating = true } },
-	{ "XF86AudioRaiseVolume",            hl.dsp.exec_cmd(osd .. " volume up"),                                                                            { locked = true, repeating = true } },
-	{ "XF86AudioLowerVolume",            hl.dsp.exec_cmd(osd .. " volume down"),                                                                          { locked = true, repeating = true } },
-	{ "XF86AudioMute",                   hl.dsp.exec_cmd(osd .. " volume mute"),                                                                          { locked = true } },
-	{ "XF86AudioNext",                   hl.dsp.exec_cmd("playerctl next"),                                                                               { locked = true } },
-	{ "XF86AudioPause",                  hl.dsp.exec_cmd("playerctl play-pause"),                                                                         { locked = true } },
-	{ "XF86AudioPlay",                   hl.dsp.exec_cmd("playerctl play-pause"),                                                                         { locked = true } },
-	{ "XF86AudioPrev",                   hl.dsp.exec_cmd("playerctl previous"),                                                                           { locked = true } },
+	{ "XF86MonBrightnessUp",             hl.dsp.exec_cmd(osd .. " brightness up"),   { locked = true, repeating = true } },
+	{ "XF86MonBrightnessDown",           hl.dsp.exec_cmd(osd .. " brightness down"), { locked = true, repeating = true } },
+	{ "XF86AudioRaiseVolume",            hl.dsp.exec_cmd(osd .. " volume up"),       { locked = true, repeating = true } },
+	{ "XF86AudioLowerVolume",            hl.dsp.exec_cmd(osd .. " volume down"),     { locked = true, repeating = true } },
+	{ "XF86AudioMute",                   hl.dsp.exec_cmd(osd .. " volume mute"),     { locked = true } },
+	{ "XF86AudioNext",                   hl.dsp.exec_cmd("playerctl next"),          { locked = true } },
+	{ "XF86AudioPause",                  hl.dsp.exec_cmd("playerctl play-pause"),    { locked = true } },
+	{ "XF86AudioPlay",                   hl.dsp.exec_cmd("playerctl play-pause"),    { locked = true } },
+	{ "XF86AudioPrev",                   hl.dsp.exec_cmd("playerctl previous"),      { locked = true } },
 }, function(bind)
 	hl.bind(bind[1], bind[2], bind[3])
 end)
@@ -240,11 +240,14 @@ each({ 1, 2, 3, 4, 5, 6 }, function(i)
 	local ws = tostring(i)
 	local function group(text) return { description = i == 1 and "1-6 :: " .. text or nil } end
 	hl.bind(mainMod .. " + " .. ws, hl.dsp.focus({ workspace = ws }), group("Go to workspace"))
-	hl.bind(mainMod .. " + SHIFT + " .. ws, hl.dsp.window.move({ workspace = ws, follow = false }), group("Move window to workspace"))
+	hl.bind(mainMod .. " + SHIFT + " .. ws, hl.dsp.window.move({ workspace = ws, follow = false }),
+		group("Move window to workspace"))
 end)
 
-hl.bind(mainMod .. " + 0", hl.dsp.focus({ workspace = "name:external" }), { description = "Go to the external monitor's workspace" })
-hl.bind(mainMod .. " + SHIFT + 0", hl.dsp.window.move({ workspace = "name:external" }), { description = "Move window to the external monitor" })
+hl.bind(mainMod .. " + 0", hl.dsp.focus({ workspace = "name:external" }),
+	{ description = "Go to the external monitor's workspace" })
+hl.bind(mainMod .. " + SHIFT + 0", hl.dsp.window.move({ workspace = "name:external" }),
+	{ description = "Move window to the external monitor" })
 
 -------------------------
 ---- POP-UP APPS ----
@@ -254,14 +257,14 @@ hl.bind(mainMod .. " + SHIFT + 0", hl.dsp.window.move({ workspace = "name:extern
 -- w and h are fractions of the monitor it is shown on.
 
 local popups = {
-	{ key = "grave", name = "term",      desc = "Scratch terminal",cmd = "",                                w = 0.6,  h = 0.6 },
-	{ key = "A",     name = "mail",      desc = "Mail",            cmd = "aerc",                            w = 0.85, h = 0.85 },
-	{ key = "V",     name = "audio",     desc = "Audio",           cmd = "wiremix",                         w = 0.5,  h = 0.5 },
-	{ key = "U",     name = "bluetooth", desc = "Bluetooth",       cmd = "bluetui",                         w = 0.5,  h = 0.6 },
-	{ key = "O",     name = "tasks",     desc = "Tasks",           cmd = "~/.config/hypr/scripts/tasks.sh", w = 0.5,  h = 0.6 },
-	{ key = "W",     name = "hours",     desc = "Logged hours",    cmd = "~/.config/hypr/scripts/hours.sh", w = 0.5,  h = 0.6 },
-	{ key = "G",     name = "system",    desc = "System monitor",  cmd = "btop",                            w = 0.85, h = 0.85 },
-	{ key = "SHIFT + N", name = "vpn",   desc = "VPN",             cmd = "vpn menu",                        w = 0.35, h = 0.4 },
+	{ key = "grave",     name = "term",      desc = "Scratch terminal", cmd = "",                                w = 0.6,  h = 0.6 },
+	{ key = "A",         name = "mail",      desc = "Mail",             cmd = "aerc",                            w = 0.85, h = 0.85 },
+	{ key = "V",         name = "audio",     desc = "Audio",            cmd = "wiremix",                         w = 0.5,  h = 0.5 },
+	{ key = "U",         name = "bluetooth", desc = "Bluetooth",        cmd = "bluetui",                         w = 0.5,  h = 0.6 },
+	{ key = "O",         name = "tasks",     desc = "Tasks",            cmd = "~/.config/hypr/scripts/tasks.sh", w = 0.5,  h = 0.6 },
+	{ key = "W",         name = "hours",     desc = "Logged hours",     cmd = "~/.config/hypr/scripts/hours.sh", w = 0.5,  h = 0.6 },
+	{ key = "G",         name = "system",    desc = "System monitor",   cmd = "btop",                            w = 0.85, h = 0.85 },
+	{ key = "SHIFT + N", name = "vpn",       desc = "VPN",              cmd = "vpn menu",                        w = 0.35, h = 0.4 },
 }
 
 local popup_of = {} -- special workspace name -> pop-up
@@ -319,8 +322,8 @@ local function toggle(p)
 end
 
 each(popups, function(p)
-	p.app_id    = "popup-" .. p.name
-	p.workspace = "special:" .. p.name
+	p.app_id              = "popup-" .. p.name
+	p.workspace           = "special:" .. p.name
 	popup_of[p.workspace] = p
 
 	hl.bind(mainMod .. " + " .. p.key, function() toggle(p) end, { description = "Pop-up: " .. p.desc })
@@ -444,7 +447,8 @@ each({
 	{ mainMod .. " + B",              "Browser (again: next window)", function() jump("firefox", browser) end },
 	{ mainMod .. " + SHIFT + B",      "New browser window",           hl.dsp.exec_cmd(browser .. " --new-window") },
 	{ mainMod .. " + I",              "Signal",                       function() jump("signal", "signal-desktop") end },
-	{ mainMod .. " + M",              "Beekeeper Studio (databases)", function() jump("beekeeper", "beekeeper-studio --enable-features=WaylandWindowDecorations --ozone-platform=wayland") end },
+	{ mainMod .. " + M",              "Beekeeper Studio (databases)", function() jump("beekeeper",
+			"beekeeper-studio --enable-features=WaylandWindowDecorations --ozone-platform=wayland") end },
 	{ mainMod .. " + SHIFT + period", "Notification: go to it",       jump_to_notification },
 }, function(bind)
 	hl.bind(bind[1], bind[3], { description = bind[2] })
