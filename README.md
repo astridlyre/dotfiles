@@ -49,7 +49,7 @@ tints for state and orange for the current item. No animations, shadows or blur.
 | `Return` | terminal |
 | `r` / `d` / `Tab` | run a command / open an app / find a window |
 | `b` / `i` / `m` | go to Firefox / Signal / Beekeeper, or start it |
-| `e` / `n` | files / network |
+| `e` / `n` | files / network (`SHIFT`+`n` for the VPN) |
 | `` ` `` | scratch terminal |
 | `a` / `v` / `u` | mail / audio / Bluetooth |
 | `o` / `w` | tasks / logged hours |

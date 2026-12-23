@@ -1,6 +1,8 @@
 7zip
 adw-gtk-theme
 aerc
+age
+age-plugin-yubikey
 alsa-utils
 amd-ucode
 android-emulator
@@ -28,6 +30,7 @@ bluez
 bluez-utils
 bpython
 brightnessctl
+btop
 btrfs-progs
 buildkit
 cachyos-keyring
@@ -105,7 +108,6 @@ hledger
 hlint
 hoogle
 htmlq
-htop
 hunspell-en_ca
 hunspell-en_us
 hypridle
@@ -161,7 +163,6 @@ ntfs-3g
 nwg-look
 obs-studio
 openjdk21-src
-openresolv
 opensc
 openssh
 openvpn
@@ -213,12 +214,14 @@ qt6-wayland
 qt6ct
 racket
 reflector
+restic
 resvg
 ripgrep
 rlwrap
 rofi
 rust-analyzer
 rustup
+satty
 sbctl
 sc3-plugins
 seahorse
@@ -238,9 +241,11 @@ swaks
 swaybg
 swift-bin
 sysstat
+systemd-resolvconf
 task
 tcpdump
 termshark
+tesseract-data-eng
 texlive-basic
 texlive-binextra
 texlive-fontsrecommended
@@ -265,6 +270,7 @@ unzip
 usb_modeswitch
 usbutils
 valkey
+voxtype-bin
 vulkan-radeon
 w3m
 waybar
@@ -279,6 +285,7 @@ wireplumber
 wl-clipboard
 woff2
 woff2-font-awesome
+wtype
 xdg-desktop-portal-gtk
 xdg-desktop-portal-hyprland
 xdg-desktop-portal-termfilechooser-hunkyburrito-git

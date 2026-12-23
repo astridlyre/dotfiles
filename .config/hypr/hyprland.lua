@@ -261,6 +261,7 @@ local popups = {
 	{ key = "O",     name = "tasks",     desc = "Tasks",           cmd = "~/.config/hypr/scripts/tasks.sh", w = 0.5,  h = 0.6 },
 	{ key = "W",     name = "hours",     desc = "Logged hours",    cmd = "~/.config/hypr/scripts/hours.sh", w = 0.5,  h = 0.6 },
 	{ key = "G",     name = "system",    desc = "System monitor",  cmd = "btop",                            w = 0.85, h = 0.85 },
+	{ key = "SHIFT + N", name = "vpn",   desc = "VPN",             cmd = "vpn menu",                        w = 0.35, h = 0.4 },
 }
 
 local popup_of = {} -- special workspace name -> pop-up

@@ -11,6 +11,7 @@ usage() {
 		       vpn status          what is connected
 		       vpn import          copy the WireGuard connections in NetworkManager
 		       vpn add FILE...     add WireGuard files from your provider
+		       vpn menu            the same as a pop-up window (SUPER+SHIFT+N)
 		       vpn test            cut the connection on purpose, and check that nothing gets out
 	EOF
 }
@@ -119,17 +120,24 @@ root_up() {
 	echo "$name" >"$state/name"
 	nm_tunnels_down
 
-	if wg-quick up "$state/$dev.conf" >"$state/log" 2>&1 && answers; then
-		echo "Connected to $name"
-		return 0
+	local problem="could not start"
+	if wg-quick up "$state/$dev.conf" >"$state/log" 2>&1; then
+		if answers; then
+			echo "Connected to $name"
+			return 0
+		fi
+		problem="doesn't answer"
+	elif grep -q 'resolvconf: signature mismatch' "$state/log"; then
+		problem="could not set its DNS, because another program changed /etc/resolv.conf. Run: sudo resolvconf -u, and try again"
+	else
+		tail -n 3 "$state/log" >&2
 	fi
-	tail -n 3 "$state/log" >&2
 	tunnel_down
 	if ((was_locked)); then
-		die "$name doesn't answer. Still blocking all traffic: pick another server, or run: vpn off"
+		die "$name $problem. Still blocking all traffic: pick another server, or run: vpn off"
 	fi
 	unlock
-	die "$name doesn't answer. Not connected."
+	die "$name $problem. Not connected."
 }
 
 root_off() { tunnel_down; unlock; echo "Disconnected, normal traffic is allowed"; }
@@ -244,6 +252,21 @@ pick() {
 	names | fzf --height 40% --reverse --prompt 'vpn> ' --header "${current:+Connected: $current}"
 }
 
+menu() {
+	local current choice off="disconnect"
+	current=$(cat "$state/name" 2>/dev/null)
+	choice=$({ locked && echo "$off"; names; } | fzf --reverse --prompt 'vpn> ' --info=hidden \
+		--header "$([[ $current ]] && echo "Connected: $current" || echo "Not connected")" \
+		--color=light,bg:#FAF2EB,fg:#1A1918,hl:#0000A6,hl+:#0000A6,fg+:#1A1918,bg+:#D4D4FA \
+		--color=prompt:#0000A6,pointer:#1A1918,header:#595855,gutter:#FAF2EB) || return 0
+	if [[ $choice == "$off" ]]; then as_root off; else as_root up "$choice"; fi
+	if (($? == 0)); then
+		notify-send -e -u low "VPN" "$(status)"
+	else
+		read -rsn1 -p "Press a key to close. "
+	fi
+}
+
 status() {
 	if ! locked; then echo "Not connected"; return 1; fi
 	if is_up; then echo "Connected to $(<"$state/name")"; else echo "Connection lost, all traffic is blocked. Run: vpn, or: vpn off"; fi
@@ -271,6 +294,7 @@ off) as_root off ;;
 status) status ;;
 add) shift; (($#)) || { usage; exit 1; }; as_root add "$@" ;;
 import) as_root import ;;
+menu) menu ;;
 test) as_root test ;;
 waybar) waybar ;;
 -h | --help | help) usage ;;
