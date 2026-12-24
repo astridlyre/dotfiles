@@ -56,6 +56,7 @@ tints for state and orange for the current item. No animations, shadows or blur.
 | `g`               | system monitor                                                |
 | `,` / `.`         | dismiss / recall a notification (`SHIFT`+`.` goes to its app) |
 | `Space`           | dictate: start, then stop and type (`SHIFT` throws it away)   |
+| `c`               | make a login for a new service and save it to Bitwarden       |
 | `/`               | list of all keys                                              |
 | `p`               | screenshot of an area (`SHIFT` copies it)                     |
 

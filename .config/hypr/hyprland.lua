@@ -197,6 +197,8 @@ each({
 	{ mainMod .. " + space",         "Dictate: start, or stop and type",      hl.dsp.exec_cmd("voxtype record toggle") },
 	{ mainMod .. " + SHIFT + space", "Dictate: throw away",                   hl.dsp.exec_cmd("voxtype record cancel") },
 
+	{ mainMod .. " + C",             "New login, saved to Bitwarden",         hl.dsp.exec_cmd("~/.config/hypr/scripts/new-login.sh") },
+
 	{ mainMod .. " + slash",         "This list",                             hl.dsp.exec_cmd("~/.config/hypr/scripts/keys.sh") },
 }, function(bind)
 	hl.bind(bind[1], bind[3], { description = bind[2] })

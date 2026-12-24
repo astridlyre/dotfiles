@@ -1,6 +1,7 @@
 @define-color base #FAF2EB; /* base7 - background */
 @define-color text #1A1918; /* base0 - foreground */
 @define-color surface0 #E6E4DF; /* base6 - subtle surface */
+@define-color surface1 #d1d0cd; /* base4 - muted UI elements */
 @define-color surface2 #B3B1AD; /* base4 - muted UI elements */
 @define-color overlay0 #807E79; /* base2 - subdued text/icons */
 @define-color subtext #595855; /* secondary text */
@@ -8,7 +9,6 @@
 @define-color magenta #8100C1; /* hsv(320, 100%, 65%) - pink */
 @define-color blue #0000A6; /* hsv(240, 100%, 65%) */
 @define-color orange #F27900;
-@define-color orange_tint #FAC68C; /* current workspace */
 
 * {
   font-family:
@@ -301,6 +301,7 @@ window#waybar.hidden {
   padding: 0 10px;
   margin: 2px;
   border-radius: 9px;
+  background: @surface1;
 }
 #workspaces.num button:first-child label {
   margin-left: 0;
@@ -308,11 +309,15 @@ window#waybar.hidden {
 #workspaces.num button.empty {
   color: @overlay0;
 }
+#workspaces.num button.empty label {
+  color: @overlay0;
+  background: transparent;
+}
 #workspaces.num button:hover label {
   background: @base;
 }
 #workspaces.num button.active label {
-  background: @orange_tint;
+  background: @orange;
   color: @text;
   font-weight: bold;
 }
