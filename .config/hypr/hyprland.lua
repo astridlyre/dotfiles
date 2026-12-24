@@ -198,6 +198,7 @@ each({
 	{ mainMod .. " + SHIFT + space", "Dictate: throw away",                   hl.dsp.exec_cmd("voxtype record cancel") },
 
 	{ mainMod .. " + C",             "New login, saved to Bitwarden",         hl.dsp.exec_cmd("~/.config/hypr/scripts/new-login.sh") },
+	{ mainMod .. " + SHIFT + C",     "Block or unblock an email alias",       hl.dsp.exec_cmd("~/.config/hypr/scripts/aliases.sh") },
 
 	{ mainMod .. " + slash",         "This list",                             hl.dsp.exec_cmd("~/.config/hypr/scripts/keys.sh") },
 }, function(bind)
