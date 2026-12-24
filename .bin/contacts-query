@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""aerc's carddav-query, but asking for whole contact cards.
+
+Purelymail returns cards without name and email when asked for only those fields, so
+carddav-query finds nothing. Same options and output, for address-book-cmd in aerc.
+"""
+
+import importlib.machinery
+import importlib.util
+import shutil
+import sys
+
+sys.dont_write_bytecode = True
+loader = importlib.machinery.SourceFileLoader("carddav_query", shutil.which("carddav-query"))
+carddav_query = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+loader.exec_module(carddav_query)
+
+send = carddav_query.http_request_xml
+
+
+def ask_for_whole_cards(method, url, data, **options):
+    for wanted in data.iter("{urn:ietf:params:xml:ns:carddav}address-data"):
+        wanted[:] = []  # no list of fields means all of them
+    return send(method, url, data, **options)
+
+
+carddav_query.http_request_xml = ask_for_whole_cards
+carddav_query.main()
