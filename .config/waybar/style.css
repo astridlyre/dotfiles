@@ -1,7 +1,7 @@
 @define-color base #FAF2EB; /* base7 - background */
 @define-color text #1A1918; /* base0 - foreground */
 @define-color surface0 #E6E4DF; /* base6 - subtle surface */
-@define-color surface1 #d1d0cd; /* base4 - muted UI elements */
+@define-color surface1 #D1D0CD; /* quiet fill: occupied workspaces, Qt */
 @define-color surface2 #B3B1AD; /* base4 - muted UI elements */
 @define-color overlay0 #807E79; /* base2 - subdued text/icons */
 @define-color subtext #595855; /* secondary text */
@@ -19,8 +19,8 @@
   /* No animations, including the ones from the GTK theme */
   transition: none;
   animation: none;
-  /* set font-size to 100% if font scaling is set to 1.00 using nwg-look */
-  font-size: 100%;
+  /* Smaller than the 15pt of everything else: at 15 the 24px tabs and the bar would grow */
+  font-size: 13pt;
   padding: 0px;
 }
 
@@ -37,6 +37,11 @@ window#waybar.hidden {
 
 #waybar.empty #window {
   background: none;
+}
+
+/* 6px above the 24px tabs. Hyprland's 6px gap is below them, so they sit in the middle */
+window#waybar > box {
+  padding-top: 6px;
 }
 
 /* This section can be use if you want to separate waybar modules */
@@ -109,8 +114,8 @@ window#waybar.hidden {
 #custom-weather.sunnyDay {
   padding-top: 0px;
   padding-bottom: 0px;
-  padding-right: 14px;
-  padding-left: 14px;
+  padding-right: 12px;
+  padding-left: 12px;
 }
 
 #custom-docker {
@@ -135,6 +140,7 @@ window#waybar.hidden {
 }
 
 #battery.critical:not(.charging) {
+  border-radius: 9px;
   background-color: @red;
   color: @base;
 }
@@ -142,13 +148,13 @@ window#waybar.hidden {
 /* Set apart by space, weight and a short line that doesn't touch the edges */
 #clock,
 #custom-clock {
-  margin-left: 14px;
-  padding-left: 28px;
+  margin-left: 18px;
+  padding-left: 24px;
   padding-right: 18px;
   color: @text;
   font-weight: bold;
   background: linear-gradient(@surface2, @surface2) no-repeat left center;
-  background-size: 1px 14px;
+  background-size: 1px 12px;
 }
 
 #cpu {
@@ -280,7 +286,7 @@ window#waybar.hidden {
 /* Workspaces */
 /* Line up with the windows below: same as gaps_out in hyprland.lua */
 .modules-left {
-  padding-left: 4px;
+  padding-left: 6px;
 }
 /* The whole button can be clicked; the label inside it draws the shape */
 #workspaces.num button {
@@ -293,18 +299,15 @@ window#waybar.hidden {
   background: transparent;
   color: @text;
 }
-/* 72 x 24px, three times as wide as tall, with the theme's small radius.
+/* 72 x 24px, three times as wide as tall, 6px apart, with the theme's small radius.
    The padding is for longer names, such as "external". */
 #workspaces.num button label {
-  min-width: 52px;
+  min-width: 48px;
   min-height: 24px;
-  padding: 0 10px;
-  margin: 2px;
+  padding: 0 12px;
+  margin: 0 6px 0 0;
   border-radius: 9px;
   background: @surface1;
-}
-#workspaces.num button:first-child label {
-  margin-left: 0;
 }
 #workspaces.num button.empty {
   color: @overlay0;
@@ -329,22 +332,24 @@ window#waybar.hidden {
 /* Dictation: only visible while in use */
 #custom-voxtype.recording,
 #custom-voxtype.transcribing {
-  padding: 0 14px;
+  padding: 0 12px;
   color: @text;
 }
 
 #custom-voxtype.recording {
+  border-radius: 9px;
   background: @red;
   color: @base;
 }
 
 #custom-vpn.on,
 #custom-vpn.blocked {
-  padding: 0 14px;
+  padding: 0 12px;
 }
 
 /* The connection is gone and the kill switch holds */
 #custom-vpn.blocked {
+  border-radius: 9px;
   background: @red;
   color: @base;
 }

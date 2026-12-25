@@ -72,9 +72,10 @@ end)
 -----------------------------------
 
 hl.config({
+	-- Same as Adwaita, in every app: spacing 3, 6, 12, 18 or 24px; corners 15px, and 9px inside
 	general = {
-		gaps_in          = 2,
-		gaps_out         = 4,
+		gaps_in          = 3, -- on each side of a window, so 6px between two
+		gaps_out         = 6,
 		border_size      = 2,
 
 		col              = {
@@ -252,22 +253,36 @@ hl.bind(mainMod .. " + 0", hl.dsp.focus({ workspace = "name:external" }),
 hl.bind(mainMod .. " + SHIFT + 0", hl.dsp.window.move({ workspace = "name:external" }),
 	{ description = "Move window to the external monitor" })
 
+---------------------------
+---- FLOATING SIZES ----
+---------------------------
+-- Every pop-up and dialog has one of these, as fractions of the monitor
+
+local sizes = {
+	small    = { w = 0.35, h = 0.4 },
+	medium   = { w = 0.5,  h = 0.6 },
+	terminal = { w = 0.6,  h = 0.6 },
+	large    = { w = 0.85, h = 0.85 },
+}
+
+-- The same, as a window rule wants it
+local function rule_size(s) return ("(monitor_w*%s) (monitor_h*%s)"):format(s.w, s.h) end
+
 -------------------------
 ---- POP-UP APPS ----
 -------------------------
 -- Each app has its own special workspace. Its key starts the app if it isn't
 -- running, and otherwise shows or hides it. Quitting the app closes the pop-up.
--- w and h are fractions of the monitor it is shown on.
 
 local popups = {
-	{ key = "grave",     name = "term",      desc = "Scratch terminal", cmd = "",                                w = 0.6,  h = 0.6 },
-	{ key = "A",         name = "mail",      desc = "Mail",             cmd = "aerc",                            w = 0.85, h = 0.85 },
-	{ key = "V",         name = "audio",     desc = "Audio",            cmd = "wiremix",                         w = 0.5,  h = 0.5 },
-	{ key = "U",         name = "bluetooth", desc = "Bluetooth",        cmd = "bluetui",                         w = 0.5,  h = 0.6 },
-	{ key = "O",         name = "tasks",     desc = "Tasks",            cmd = "~/.config/hypr/scripts/tasks.sh", w = 0.5,  h = 0.6 },
-	{ key = "W",         name = "hours",     desc = "Logged hours",     cmd = "~/.config/hypr/scripts/hours.sh", w = 0.5,  h = 0.6 },
-	{ key = "G",         name = "system",    desc = "System monitor",   cmd = "btop",                            w = 0.85, h = 0.85 },
-	{ key = "SHIFT + N", name = "vpn",       desc = "VPN",              cmd = "vpn menu",                        w = 0.35, h = 0.4 },
+	{ key = "grave",     name = "term",      desc = "Scratch terminal", cmd = "",                                size = sizes.terminal },
+	{ key = "A",         name = "mail",      desc = "Mail",             cmd = "aerc",                            size = sizes.large },
+	{ key = "V",         name = "audio",     desc = "Audio",            cmd = "wiremix",                         size = sizes.medium },
+	{ key = "U",         name = "bluetooth", desc = "Bluetooth",        cmd = "bluetui",                         size = sizes.medium },
+	{ key = "O",         name = "tasks",     desc = "Tasks",            cmd = "~/.config/hypr/scripts/tasks.sh", size = sizes.medium },
+	{ key = "W",         name = "hours",     desc = "Logged hours",     cmd = "~/.config/hypr/scripts/hours.sh", size = sizes.medium },
+	{ key = "G",         name = "system",    desc = "System monitor",   cmd = "btop",                            size = sizes.large },
+	{ key = "SHIFT + N", name = "vpn",       desc = "VPN",              cmd = "vpn menu",                        size = sizes.small },
 }
 
 local popup_of = {} -- special workspace name -> pop-up
@@ -304,7 +319,7 @@ local function fit(p)
 	local win = popup_window(p)
 	if not win or not win.monitor then return end
 	local w, h = visible_size(win.monitor)
-	hl.dispatch(hl.dsp.window.resize({ x = math.floor(w * p.w), y = math.floor(h * p.h), relative = false, window = win }))
+	hl.dispatch(hl.dsp.window.resize({ x = math.floor(w * p.size.w), y = math.floor(h * p.size.h), relative = false, window = win }))
 	hl.dispatch(hl.dsp.window.center({ window = win }))
 end
 
@@ -336,7 +351,7 @@ each(popups, function(p)
 		workspace = p.workspace,
 		center    = true,
 		float     = true,
-		size      = ("(monitor_w*%s) (monitor_h*%s)"):format(p.w, p.h),
+		size      = rule_size(p.size),
 	})
 end)
 
@@ -492,7 +507,7 @@ each({
 		match = { class = "^(org.pulseaudio.pavucontrol)$" },
 		center = true,
 		float = true,
-		size = "(monitor_w*0.4) (monitor_h*0.4)",
+		size = rule_size(sizes.small),
 	},
 	{
 		name = "float-rofi",
@@ -504,7 +519,7 @@ each({
 		match = { class = "^(blueman-manager)$" },
 		center = true,
 		float = true,
-		size = "(monitor_w*0.33) (monitor_h*0.5)",
+		size = rule_size(sizes.medium),
 	},
 	{
 		-- Opened by networkmanager_dmenu ("Edit connections" and "show password")
@@ -512,7 +527,7 @@ each({
 		match = { class = "^(nmtui)$" },
 		center = true,
 		float = true,
-		size = "(monitor_w*0.45) (monitor_h*0.6)",
+		size = rule_size(sizes.medium),
 	},
 	{
 		-- yazi as the file picker (xdg-desktop-portal-termfilechooser)
@@ -520,14 +535,14 @@ each({
 		match = { class = "^(filepicker)$" },
 		center = true,
 		float = true,
-		size = "(monitor_w*0.6) (monitor_h*0.6)",
+		size = rule_size(sizes.terminal),
 	},
 	{
 		name = "float-satty",
 		match = { class = "^(com.gabm.satty)$" },
 		center = true,
 		float = true,
-		size = "(monitor_w*0.85) (monitor_h*0.85)",
+		size = rule_size(sizes.large),
 	},
 	{
 		-- Terminal output in Neovim (foot/scrollback.sh)
@@ -535,49 +550,49 @@ each({
 		match = { class = "^(scrollback)$" },
 		center = true,
 		float = true,
-		size = "(monitor_w*0.85) (monitor_h*0.85)",
+		size = rule_size(sizes.large),
 	},
 	{
 		name = "open-image-float",
 		match = { title = "^(Open Image).*" },
 		center = true,
 		float = true,
-		size = "(monitor_w*0.45) (monitor_h*0.4)",
+		size = rule_size(sizes.medium),
 	},
 	{
 		name = "export-image-float",
 		match = { title = "^(Export Image).*" },
 		center = true,
 		float = true,
-		size = "(monitor_w*0.45) (monitor_h*0.4)",
+		size = rule_size(sizes.medium),
 	},
 	{
 		name = "open-file-float",
 		match = { title = "^(Open File).*" },
 		center = true,
 		float = true,
-		size = "(monitor_w*0.45) (monitor_h*0.4)",
+		size = rule_size(sizes.medium),
 	},
 	{
 		name = "file-upload-float",
 		match = { title = "^(File Upload).*" },
 		center = true,
 		float = true,
-		size = "(monitor_w*0.45) (monitor_h*0.4)",
+		size = rule_size(sizes.medium),
 	},
 	{
 		name = "extension-popup-float",
 		match = { title = "^(Extension).*" },
 		center = true,
 		float = true,
-		size = "(monitor_w*0.33) (monitor_h*0.25)",
+		size = rule_size(sizes.small),
 	},
 	{
 		name = "library-popup-float",
 		match = { title = "^(Library).*" },
 		center = true,
 		float = true,
-		size = "(monitor_w*0.4) (monitor_h*0.5)",
+		size = rule_size(sizes.medium),
 	},
 	{
 		name           = "suppress-maximize",

@@ -9,7 +9,7 @@
 
     background-color: transparent;
     text-color:       @fg;
-    font:             "PragmataPro Mono Liga 14";
+    font:             "PragmataPro Mono Liga 15";
 }
 
 window {
@@ -18,20 +18,20 @@ window {
     border:           2px;
     border-color:     @fg;
     border-radius:    15px;
-    padding:          10px;
+    padding:          6px;
     location:		  north;
     anchor:			  north;
     y-offset:		  15%;
 }
 
 mainbox {
-    spacing:  8px;
+    spacing:  6px;
     children: [ inputbar, message, listview, mode-switcher ];
 }
 
 inputbar {
-    spacing:          1ch;
-    padding:          4px 8px;
+    spacing:          6px;
+    padding:          6px 12px;
     background-color: @surface;
     border-radius:    9px;
     children:         [ prompt, entry ];
@@ -39,7 +39,7 @@ inputbar {
 prompt { text-color: @muted; }
 entry  { placeholder: ""; cursor: text; }
 
-message  { padding: 4px 8px; background-color: @surface; border-radius: 9px; }
+message  { padding: 6px 12px; background-color: @surface; border-radius: 9px; }
 textbox  { text-color: @fg; }
 
 listview {
@@ -51,10 +51,11 @@ listview {
 }
 
 element {
-    padding:      3px 8px;
-    spacing:      1ch;
-    border:       0 0 0 4px;
-    border-color: transparent;
+    padding:       1px 10px; /* with the border: 3px 12px */
+    spacing:       6px;
+    border:        2px;
+    border-color:  transparent;
+    border-radius: 9px;
 }
 element-icon { size: 1em; }
 element-text { highlight: bold underline; vertical-align: 0.5; font: inherit; text-color: inherit; }
@@ -62,13 +63,14 @@ element-text { highlight: bold underline; vertical-align: 0.5; font: inherit; te
 element normal.normal,   element alternate.normal   { background-color: transparent; }
 element selected.normal                             { background-color: @sel; }
 
-/* "active" rows: nmdm marks the connected network this way (rofi -a) */
-element normal.active,   element alternate.active   { border-color: @orange; font: "PragmataPro Mono Liga Bold 14"; }
-element selected.active                             { border-color: @orange; background-color: @sel; font: "PragmataPro Mono Liga Bold 14"; }
+/* The current item ("active" in rofi), such as the connected network or the window in use:
+   orange, as the current workspace in waybar. With the selection on it, an orange outline. */
+element normal.active,   element alternate.active   { background-color: @orange; font: "PragmataPro Mono Liga Bold 15"; }
+element selected.active                             { border-color: @orange; background-color: @sel; font: "PragmataPro Mono Liga Bold 15"; }
 
 element normal.urgent,   element alternate.urgent   { background-color: @red; }
 element selected.urgent                             { background-color: @red; border-color: @fg; }
 
 mode-switcher { spacing: 0; }
-button        { padding: 3px 8px; text-color: @muted; border-radius: 9px; }
+button        { padding: 3px 12px; text-color: @muted; border-radius: 9px; }
 button selected { background-color: @sel; text-color: @fg; }

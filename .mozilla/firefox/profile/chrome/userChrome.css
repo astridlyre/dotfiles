@@ -51,6 +51,11 @@
   --panel-background-color: var(--dw-bg) !important;
   --panel-text-color: var(--dw-fg) !important;
   --panel-border-color: var(--dw-fg) !important;
+  /* 15px outside, 9px inside and 6px between, as in GTK apps */
+  --panel-border-radius: 15px !important;
+  --panel-menuitem-border-radius: 9px !important;
+  --panel-menuitem-margin-inline: 6px !important;
+  --panel-padding-block: 6px !important;
 
   /* Page area: flush with the window, and cream while a page loads */
   --tabpanel-background-color: var(--dw-bg) !important;

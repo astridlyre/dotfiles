@@ -6,7 +6,7 @@ theme = "deepwhite"
 selector = { fg = "#F27900" }
 tab = { fg = "#595855" }
 tab_selected = { fg = "#1A1918", bg = "#D4D4FA", add_modifier = "BOLD" }
-tab_marker = { fg = "#F27900" }
+tab_marker = { fg = "#1A1918" }
 list_more = { fg = "#807E79" }
 volume_empty = { fg = "#B3B1AD" }
 volume_filled = { fg = "#0000A6" }

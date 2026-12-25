@@ -30,9 +30,9 @@
   --thumbnail-bg-color: #faf2eb;
   --thumbnail-fg-color: #1a1918;
 
-  /* Orange fill with dark text (6.3:1); blue for accent-coloured text/links */
-  --accent-bg-color: #f27900;
-  --accent-fg-color: #1a1918;
+  /* Primary buttons and switches: near-black, as in Firefox. Blue for accent-coloured text/links */
+  --accent-bg-color: #1a1918;
+  --accent-fg-color: #faf2eb;
   --accent-color: #0000a6;
 
   --destructive-bg-color: #aa0000;

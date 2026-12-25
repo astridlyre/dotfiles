@@ -14,11 +14,11 @@ symlink_target = { fg = "#807E79", italic = true }
 marker_copied   = { fg = "#006000", bg = "#006000" }
 marker_cut      = { fg = "#AA0000", bg = "#AA0000" }
 marker_marked   = { fg = "#0000A6", bg = "#0000A6" }
-marker_selected = { fg = "#F27900", bg = "#F27900" }
+marker_selected = { fg = "#0000A6", bg = "#0000A6" }
 
 count_copied   = { fg = "#1A1918", bg = "#D4FAD4" }
 count_cut      = { fg = "#1A1918", bg = "#FAD4D4" }
-count_selected = { fg = "#1A1918", bg = "#FAEBC8" }
+count_selected = { fg = "#1A1918", bg = "#D4D4FA" }
 
 border_style  = { fg = "#B3B1AD" }
 syntect_theme = "/home/ml/.config/yazi/deepwhite.tmTheme"

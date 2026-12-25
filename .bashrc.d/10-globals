@@ -65,13 +65,13 @@ export FZF_DEFAULT_COMMAND="rg --files --hidden $FZF_IGNORE_GLOB"
 
 export FZF_DEFAULT_OPTS="
   --color=bg:#FAF2EB,fg:#1A1918
-  --color=hl:#f27900,hl+:#f27900
-  --color=fg+:#1A1918,bg+:#E6E4DF
+  --color=hl:#0000A6,hl+:#0000A6
+  --color=fg+:#1A1918,bg+:#D4D4FA
   --color=info:#807E79
   --color=prompt:#0000A6
-  --color=pointer:#f27900
+  --color=pointer:#F27900
   --color=marker:#006000
-  --color=spinner:#999791
+  --color=spinner:#807E79
   --color=header:#807E79
   --color=border:#B3B1AD
 "

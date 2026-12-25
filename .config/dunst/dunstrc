@@ -11,7 +11,7 @@
     follow = keyboard
     layer = overlay
     origin = top-right
-    offset = (10, 10)
+    offset = (6, 6)
     width = (250, 450)
     height = (0, 300)
     notification_limit = 6
@@ -22,13 +22,13 @@
     gap_size = 0
     separator_height = 2
     separator_color = frame
-    padding = 8
-    horizontal_padding = 10
-    text_icon_padding = 10
+    padding = 6
+    horizontal_padding = 12
+    text_icon_padding = 12
     transparency = 0
 
     ### Text ###
-    font = PragmataPro Mono Liga 14
+    font = PragmataPro Mono Liga 15
     markup = full
     format = "<b>%s</b>\n%b"
     alignment = left

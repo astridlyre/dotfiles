@@ -1,4 +1,4 @@
-set font "PragmataPro Mono Liga 14"
+set font "PragmataPro Mono Liga 15"
 
 # Background colors
 set default-bg "#FAF2EB"             # Main background (base7)
@@ -11,12 +11,20 @@ set statusbar-fg "#1A1918"           # Status bar text (base0)
 set inputbar-fg "#1A1918"            # Input bar text (base0)
 
 # Highlight and selection
-set highlight-color "#F27900"        # Highlight color (orange accent)
-set highlight-active-color "#595855" # Active highlight (base1)
+set highlight-color "rgba(0,0,166,0.15)"          # Selected text and search results: blue tint
+set highlight-active-color "rgba(242,121,0,0.5)"  # The current search result: orange
 set completion-bg "#E6E4DF"          # Completion menu background (base6)
 set completion-fg "#595855"          # Completion text (base1)
-set completion-highlight-bg "#FAF2EB"   # Completion highlight background (base7)
-set completion-highlight-fg "#F27900"   # Completion highlight text (orange)
+set completion-highlight-bg "#D4D4FA"   # Selected completion: blue tint
+set completion-highlight-fg "#1A1918"
+set completion-group-bg "#E6E4DF"       # Headings between completions
+set completion-group-fg "#1A1918"
+
+# Table of contents (Tab)
+set index-bg "#FAF2EB"
+set index-fg "#1A1918"
+set index-active-bg "#D4D4FA"
+set index-active-fg "#1A1918"
 
 # Recolor mode (for night/low-light reading)
 set recolor-darkcolor "#1A1918"      # Light color in recolor mode (base0)
@@ -24,8 +32,12 @@ set recolor-lightcolor "#FAF2EB"     # Dark color in recolor mode (base7)
 set recolor "true"
 
 # Additional settings
-set notification-bg "#F27900"        # Notification background (orange)
-set notification-fg "#FAF2EB"        # Notification text (base7)
+set notification-bg "#E6E4DF"
+set notification-fg "#1A1918"
+set notification-warning-bg "#FAEBC8"
+set notification-warning-fg "#1A1918"
+set notification-error-bg "#FAD4D4"
+set notification-error-fg "#1A1918"
 
 set sandbox strict
 set statusbar-h-padding 0

@@ -1,7 +1,7 @@
 # imv (Deepwhite)
 [options]
 background = faf2eb
-overlay_font = PragmataPro Mono Liga:13
+overlay_font = PragmataPro Mono Liga:15
 overlay_text_color = 1a1918
 overlay_background_color = e6e4df
 overlay_background_alpha = ff

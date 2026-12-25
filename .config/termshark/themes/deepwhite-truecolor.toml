@@ -37,16 +37,16 @@ filter-invalid = ["default.fg", "default.tred"]
 filter-valid = ["default.fg", "default.tgreen"]
 filter-menu = ["default.fg", "default.surface"]
 
-# Packet list / structure: focus = blue tint, cell cursor = orange
+# Selections = blue tint, cell cursor = orange
 packet-list-row-focus = ["default.fg", "default.sel"]
-packet-list-row-selected = ["default.fg", "default.surface"]
+packet-list-row-selected = ["default.fg", "default.sel"]
 packet-list-cell-focus = ["default.fg", "default.orange"]
 packet-list-cell-selected = ["default.fg", "default.muted"]
 packet-struct-focus = ["default.fg", "default.sel"]
-packet-struct-selected = ["default.fg", "default.surface"]
+packet-struct-selected = ["default.fg", "default.sel"]
 
 # Hex view
-hex-byte-selected = ["default.fg", "default.orange"]
+hex-byte-selected = ["default.bg", "default.fg"]
 hex-byte-unselected = ["default.fg", "default.bg"]
 hex-field-selected = ["default.fg", "default.sel"]
 hex-field-unselected = ["default.fg", "default.bg"]
@@ -68,6 +68,6 @@ stream-search = ["default.fg", "default.surface"]
 
 # Progress
 progress-default = ["default.fg", "default.surface"]
-progress-complete = ["default.fg", "default.orange"]
-progress-spinner = ["default.orange", "default.bg"]
-spinner = ["default.orange", "default.bg"]
+progress-complete = ["default.fg", "default.sel"]
+progress-spinner = ["default.blue", "default.bg"]
+spinner = ["default.blue", "default.bg"]
