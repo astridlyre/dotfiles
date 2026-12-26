@@ -140,7 +140,18 @@ hl.config({
 	},
 })
 
+-- Only movement that shows where something went: tiled windows gliding to their new
+-- place, and pop-ups fading in and out. Speed is in tenths of a second.
+local animations = true                                                        -- false turns them all off
+
+hl.curve("settle", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } }) -- fast, then gentle
 hl.animation({ leaf = "global", enabled = false })
+hl.animation({ leaf = "windowsMove", enabled = animations, speed = 1.25, bezier = "settle" })
+hl.animation({ leaf = "specialWorkspaceIn", enabled = animations, speed = 1.25, bezier = "settle", style = "fade" })
+hl.animation({ leaf = "specialWorkspaceOut", enabled = animations, speed = 0.5, bezier = "settle", style = "fade" })
+
+-- Tiled windows stay flat
+hl.window_rule({ name = "flat-tiles", match = { float = false }, no_shadow = true })
 
 hl.gesture({
 	fingers   = 3,
@@ -260,8 +271,8 @@ hl.bind(mainMod .. " + SHIFT + 0", hl.dsp.window.move({ workspace = "name:extern
 
 local sizes = {
 	small    = { w = 0.35, h = 0.4 },
-	medium   = { w = 0.5,  h = 0.6 },
-	terminal = { w = 0.6,  h = 0.6 },
+	medium   = { w = 0.5, h = 0.6 },
+	terminal = { w = 0.6, h = 0.6 },
 	large    = { w = 0.85, h = 0.85 },
 }
 
@@ -319,7 +330,13 @@ local function fit(p)
 	local win = popup_window(p)
 	if not win or not win.monitor then return end
 	local w, h = visible_size(win.monitor)
-	hl.dispatch(hl.dsp.window.resize({ x = math.floor(w * p.size.w), y = math.floor(h * p.size.h), relative = false, window = win }))
+	hl.dispatch(hl.dsp.window.resize({
+		x = math.floor(w * p.size.w),
+		y = math.floor(h * p.size.h),
+		relative = false,
+		window =
+			win
+	}))
 	hl.dispatch(hl.dsp.window.center({ window = win }))
 end
 
@@ -462,12 +479,14 @@ local function jump_to_notification()
 end
 
 each({
-	{ mainMod .. " + B",              "Browser (again: next window)", function() jump("firefox", browser) end },
-	{ mainMod .. " + SHIFT + B",      "New browser window",           hl.dsp.exec_cmd(browser .. " --new-window") },
-	{ mainMod .. " + I",              "Signal",                       function() jump("signal", "signal-desktop") end },
-	{ mainMod .. " + M",              "Beekeeper Studio (databases)", function() jump("beekeeper",
-			"beekeeper-studio --enable-features=WaylandWindowDecorations --ozone-platform=wayland") end },
-	{ mainMod .. " + SHIFT + period", "Notification: go to it",       jump_to_notification },
+	{ mainMod .. " + B",         "Browser (again: next window)", function() jump("firefox", browser) end },
+	{ mainMod .. " + SHIFT + B", "New browser window",           hl.dsp.exec_cmd(browser .. " --new-window") },
+	{ mainMod .. " + I",         "Signal",                       function() jump("signal", "signal-desktop") end },
+	{ mainMod .. " + M", "Beekeeper Studio (databases)", function()
+		jump("beekeeper",
+			"beekeeper-studio --enable-features=WaylandWindowDecorations --ozone-platform=wayland")
+	end },
+	{ mainMod .. " + SHIFT + period", "Notification: go to it", jump_to_notification },
 }, function(bind)
 	hl.bind(bind[1], bind[3], { description = bind[2] })
 end)

@@ -40,6 +40,6 @@ local function _2_()
 end
 vim.api.nvim_create_autocmd("FileType", {group = group, pattern = {"gitcommit", "markdown", "mail"}, callback = _2_})
 local function _4_()
-  return vim.hl.hl_op({higroup = "IncSearch", timeout = 200})
+  return vim.hl.hl_op({higroup = "Visual", timeout = 200})
 end
 return vim.api.nvim_create_autocmd("TextYankPost", {group = group, callback = _4_})

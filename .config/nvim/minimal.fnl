@@ -90,5 +90,5 @@
 (vim.api.nvim_create_autocmd :TextYankPost
                              {: group
                               :callback (fn []
-                                          (vim.hl.hl_op {:higroup :IncSearch
+                                          (vim.hl.hl_op {:higroup :Visual
                                                          :timeout 200}))})

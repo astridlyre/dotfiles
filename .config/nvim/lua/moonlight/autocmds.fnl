@@ -85,7 +85,7 @@
 ;; Highlight yanked text
 (with-augroup :hl_op
   :TextYankPost
-  {:callback (fn [] (vim.hl.hl_op {:higroup :IncSearch :timeout 200}))})
+  {:callback (fn [] (vim.hl.hl_op {:higroup :Visual :timeout 200}))})
 
 ; (with-augroup :mini.pairs
 ;   :FileType

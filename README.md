@@ -36,7 +36,8 @@ Some programs replace a link with a real file when they save their settings.
 ## Look and feel
 
 Everything uses the same light theme, Deepwhite: dark text on `#FAF2EB`, with
-tints for state and orange for the current item. No animations, shadows or blur.
+tints for state and orange for the current item. No blur. Only There are two
+animations: tiled windows glide to their new place, and pop-ups fade in and out.
 
 ## Keys
 
