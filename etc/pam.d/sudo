@@ -1,5 +1,6 @@
 #%PAM-1.0
-auth sufficient pam_u2f.so cue [cue_prompt=touch me]
+auth sufficient pam_u2f.so authfile=/etc/u2f_mappings cue [cue_prompt=touch me]
 auth		include		system-auth
 account		include		system-auth
 session		include		system-auth
+session     optional    pam_systemd.so class=none

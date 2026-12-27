@@ -83,11 +83,11 @@ fzy
 gdb
 gdu
 ghc
+gcr-4
 gimp
 git
 github-cli
 glaze
-gnome-keyring
 gnome-sound-recorder
 go
 gphoto2
@@ -161,6 +161,7 @@ npm
 ntfs-3g
 nwg-look
 obs-studio
+oo7
 openjdk21-src
 opensc
 openssh
