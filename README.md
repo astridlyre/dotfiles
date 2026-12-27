@@ -50,6 +50,7 @@ animations: tiled windows glide to their new place, and pop-ups fade in and out.
 | `Return`          | terminal                                                      |
 | `r` / `d` / `Tab` | run a command / open an app / find a window                   |
 | `b` / `i` / `m`   | go to Firefox / Signal / Beekeeper, or start it               |
+| `s`               | go to sqlit (databases), or start it                          |
 | `e` / `n`         | files / network (`SHIFT`+`n` for the VPN)                     |
 | `` ` ``           | scratch terminal                                              |
 | `a` / `v` / `u`   | mail / audio / Bluetooth                                      |

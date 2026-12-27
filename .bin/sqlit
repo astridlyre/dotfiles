@@ -1,0 +1,562 @@
+#!/usr/bin/python
+"""sqlit, with four changes that its own settings can't make:
+
+- No key hints pop up while editing a query. After d, y, c or g it waits for the next key,
+  as vim does. Hints elsewhere stay, such as after space or in the results.
+- With the deepwhite theme, queries get the syntax colours of deepwhite.nvim. This needs
+  python-tree-sitter and python-tree-sitter-sql; without them queries are plain text.
+- On a table or view in the sidebar, i lists its indexes and c shows how it was created.
+  keymap.json can change these keys ("tree": "table_indexes" and "table_schema").
+- A command can run before a connection opens, such as an AWS tunnel. Commands go in
+  ~/.config/sqlit/commands.json, by connection name: {"staging": "aws ssm start-session ..."}
+  A command that keeps running is stopped when you disconnect. If it ends sooner, such as
+  when AWS closes an idle session, sqlit offers to reconnect at the next query.
+"""
+import sys
+
+NO_HINTS = {"delete", "yank", "change", "g", "gc"}  # sqlit's names for d, y, c, g and gc
+
+
+def hide_query_hints():
+    from sqlit.domains.query.ui.screens import CharPendingMenuScreen, TextObjectMenuScreen
+    from sqlit.domains.shell.app.main import SSMSTUI
+    from sqlit.domains.shell.ui.mixins.ui_leader import UILeaderMixin
+    from sqlit.domains.shell.ui.mixins.ui_navigation import UINavigationMixin
+
+    default_start = UILeaderMixin._start_leader_pending
+    default_focus = UINavigationMixin.on_descendant_focus
+    default_dialog_state = SSMSTUI._update_dialog_state
+    default_footer = SSMSTUI._update_footer_bindings
+
+    # d, y, c, g and gc: sqlit shows the hints with a timer, so stop the timer
+    def start(self, menu):
+        default_start(self, menu)
+        if menu in NO_HINTS and self._leader_timer is not None:
+            self._leader_timer.stop()
+            self._leader_timer = None
+
+    # Going to another pane drops a half-typed command
+    def focus(self, event):
+        if self._leader_pending and self._leader_pending_menu in NO_HINTS:
+            self._cancel_leader_pending()
+        default_focus(self, event)
+
+    # f, t, di, ca and so on: sqlit reads the next key in the pop-up itself, so keep it,
+    # but empty. A key that doesn't fit cancels it, or you'd be stuck in it unseen.
+    hidden = (CharPendingMenuScreen, TextObjectMenuScreen)
+
+    def read_key(accepts):
+        def on_key(self, event):
+            event.stop()
+            char = event.character
+            self.dismiss(char if event.key != "escape" and char and accepts(char) else None)
+        return on_key
+
+    # ... and don't restyle the window as if a dialog were open
+    def unless_hidden(update):
+        def wrapped(self):
+            if self.screen_stack and not isinstance(self.screen_stack[-1], hidden):
+                update(self)
+        return wrapped
+
+    UILeaderMixin._start_leader_pending = start
+    UINavigationMixin.on_descendant_focus = focus
+    CharPendingMenuScreen.on_key = read_key(lambda char: len(char) == 1 and char.isprintable())
+    TextObjectMenuScreen.on_key = read_key(lambda char: char in "wW\"'()[]{}bB<>`")
+    for screen in hidden:
+        screen.compose = lambda self: ()
+    SSMSTUI._update_dialog_state = unless_hidden(default_dialog_state)
+    SSMSTUI._update_footer_bindings = unless_hidden(default_footer)
+
+
+def colour_queries():
+    from rich.style import Style
+    from rich.text import Text
+    from sqlit.domains.shell.app.theme_manager import ThemeManager
+    from sqlit.domains.shell.app.themes import SQLIT_TEXTAREA_THEMES
+    from sqlit.shared.ui.widgets_text_area import QueryTextArea
+    from textual.widgets.text_area import TextAreaTheme
+
+    # The same as in deepwhite.nvim
+    keyword = Style(bgcolor="#FAE1C8")
+    constant = Style(bgcolor="#D4D4FA")
+    kind = Style(color="#A6006F")
+
+    # sqlit uses the editor theme with the same name as its own theme, if there is one
+    SQLIT_TEXTAREA_THEMES["deepwhite"] = TextAreaTheme(name="deepwhite", syntax_styles={
+        "keyword": keyword,
+        "keyword.operator": keyword,  # and, or, by
+        "conditional": keyword,  # case, when
+        "storageclass": keyword,  # temporary, recursive
+        "type.qualifier": keyword,  # unique, cascade
+        "attribute": Style(bold=True),  # asc, desc, default
+        "number": constant,
+        "float": constant,
+        "boolean": constant,
+        "string": Style(bgcolor="#D4FAD4"),
+        "type": kind,  # tables
+        "type.builtin": kind,  # int, text, null
+        "function.call": Style(color="#0000A6"),
+        "comment": Style(color="#999791"),
+    })
+
+    # Textual's SQL rules look for numbers with a Lua pattern, which never matches in Python,
+    # so numbers would be coloured as strings
+    fixes = {
+        '"^[-+]?%d+$"': '"^[-+]?[0-9]+$"',
+        '"^[-+]?%d*\\.%d*$"': '"^[-+]?[0-9]*[.][0-9]*$"',
+        "\n(literal) @string\n": '\n((literal) @string (#not-match? @string "^[-+]?[0-9.]+$"))\n',
+    }
+    default_register = ThemeManager.register_textarea_themes
+
+    def register(self):
+        default_register(self)
+        editor = self._app.query_input
+        rules = editor._get_builtin_highlight_query("sql")
+        for old, new in fixes.items():
+            rules = rules.replace(old, new)
+        editor.update_highlight_query("sql", rules)
+
+    # Textual draws the tints over the selection, which hides it: draw it again after them
+    default_line = QueryTextArea.get_line
+
+    class Line(Text):
+        theme = selected = None
+
+        def stylize(self, style, start=0, end=None):
+            super().stylize(style, start, end)
+            if self.theme and style is self.theme.selection_style:
+                self.selected = (style, start, end)
+            elif self.selected and any(style is s for s in self.theme.syntax_styles.values()):
+                super().stylize(*self.selected)
+
+    def get_line(self, index):
+        plain = default_line(self, index)
+        line = Line(plain.plain, end=plain.end, no_wrap=plain.no_wrap)
+        line.theme = self._theme
+        return line
+
+    ThemeManager.register_textarea_themes = register
+    QueryTextArea.get_line = get_line
+
+
+def add_table_details():
+    import asyncio
+
+    from sqlit.core.keymap import ActionKeyDef, DefaultKeymapProvider
+    from sqlit.core.state_base import DisplayBinding, resolve_display_key
+    from sqlit.domains.explorer.state.tree_on_table import TreeOnTableState
+    from sqlit.domains.explorer.ui.mixins.tree import TreeMixin
+    from sqlit.domains.results.ui.screens.value_view import ValueViewScreen
+    from sqlit.domains.shell.app.themes import SQLIT_TEXTAREA_THEMES
+    from sqlit.shared.ui.widgets import Dialog
+    from sqlit.shared.ui.widgets_text_area import QueryTextArea
+    from textual.binding import Binding
+
+    DETAILS = {"table_indexes": ("i", "Indexes"), "table_schema": ("c", "Create Table")}
+    COLUMNS = ["Index", "Columns", "Unique", "Type"]
+
+    def is_mysql(provider):
+        return provider.metadata.db_type in ("mysql", "mariadb")
+
+    def fetch(connection, sql, values=()):
+        cursor = connection.cursor()
+        try:
+            cursor.execute(sql, values)
+            names = [column[0] for column in cursor.description]
+            return [dict(zip(names, row)) for row in cursor.fetchall()]
+        finally:
+            cursor.close()
+
+    def full_name(provider, table, database):
+        parts = [database, table.name] if database else [table.name]
+        return ".".join(map(provider.dialect.quote_identifier, parts))
+
+    # SHOW INDEX also has the primary key, which sqlit's own list of indexes leaves out
+    def mysql_indexes(connection, name):
+        indexes = {}
+        for part in fetch(connection, f"SHOW INDEX FROM {name}"):
+            column = part["Column_name"] or f"({part.get('Expression')})"
+            if part["Sub_part"]:
+                column += f"({part['Sub_part']})"
+            if part["Collation"] == "D":
+                column += " desc"
+            indexes.setdefault(part["Key_name"], (part, []))[1].append(column)
+        return [(key, ", ".join(columns), "no" if int(part["Non_unique"]) else "yes", part["Index_type"])
+                for key, (part, columns) in indexes.items()]
+
+    def other_indexes(connection, inspector, table, database):
+        details = [inspector.get_index_definition(connection, index.name, table.name, database)
+                   for index in inspector.get_indexes(connection, database) if index.table_name == table.name]
+        return [(d["name"], ", ".join(map(str, d.get("columns") or [])),
+                 "yes" if d.get("is_unique") else "no", d.get("type") or "") for d in details]
+
+    def read_indexes(connection, provider, table, database):
+        if is_mysql(provider):
+            return mysql_indexes(connection, full_name(provider, table, database))
+        return other_indexes(connection, provider.schema_inspector, table, database)
+
+    # None if this kind of database can't tell
+    def read_schema(connection, provider, table, database):
+        if is_mysql(provider):
+            row = fetch(connection, f"SHOW CREATE TABLE {full_name(provider, table, database)}")[0]
+            return row.get("Create Table") or row.get("Create View")
+        if provider.metadata.db_type == "sqlite":
+            rows = fetch(connection, "SELECT sql FROM sqlite_master WHERE name = ? OR tbl_name = ? "
+                                     "ORDER BY type NOT IN ('table', 'view')", (table.name, table.name))
+            return ";\n\n".join(row["sql"] for row in rows if row["sql"])
+        return None
+
+    class SchemaScreen(ValueViewScreen):
+        """sqlit's pop-up for long values, with SQL colours and vim keys."""
+
+        CSS = """
+        SchemaScreen { align: center middle; background: transparent; }
+        SchemaScreen #value-dialog { width: 80%; max-width: 120; height: 70%; }
+        SchemaScreen QueryTextArea { height: 1fr; border: none; padding: 0 1; }
+        """
+        BINDINGS = [
+            Binding("j", "scroll(1)", show=False),
+            Binding("k", "scroll(-1)", show=False),
+            Binding("ctrl+d", "scroll(10)", show=False),
+            Binding("ctrl+u", "scroll(-10)", show=False),
+            Binding("ctrl+c", "dismiss", show=False),
+        ]
+
+        def compose(self):
+            with Dialog(id="value-dialog", title=self._title, shortcuts=[("Copy", "y"), ("Close", "q")]):
+                yield QueryTextArea(self.value, language="sql", read_only=True, id="schema-text")
+
+        def on_mount(self):
+            text, editor = self.query_one(QueryTextArea), self.app.query_input
+            for theme in SQLIT_TEXTAREA_THEMES.values():
+                text.register_theme(theme)
+            text.theme = editor.theme
+            if "sql" in editor._languages:  # with the rules from colour_queries
+                text.update_highlight_query("sql", editor._languages["sql"].highlight_query)
+            text.show_cursor = text.highlight_cursor_line = False
+            text.focus()
+
+        def action_scroll(self, lines):
+            self.query_one(QueryTextArea).scroll_relative(y=lines, animate=False)
+
+        def action_copy(self):
+            self.app._copy_text(self.value)
+            self.app.notify("Copied")
+
+    # Ask the database in the background, as sqlit does for columns. The last request wins.
+    def on_table(read, show):
+        def action(self):
+            node, service = self.object_tree.cursor_node, self._get_schema_service()
+            if service is None or node is None or self._get_node_kind(node) not in ("table", "view"):
+                return
+            table, session = node.data, service.session
+
+            async def work():
+                try:
+                    result = await asyncio.to_thread(
+                        service._run_with_retry,
+                        lambda: read(session.connection, session.provider, table,
+                                     service._resolve_db_arg(table.database)),
+                        table.database)
+                except Exception as error:
+                    self.notify(f"{table.name}: {error}", severity="error")
+                    return
+                show(self, table, result)
+
+            self.run_worker(work(), group="table-details", exclusive=True)
+        return action
+
+    def show_indexes(self, table, rows):
+        if not rows:
+            self.notify(f"{table.name} has no indexes")
+            return
+        self.action_close_value_view()
+        self._show_single_result_mode()
+        # These rows aren't the table's own, so there is nothing to update or delete
+        self._last_query_table_token += 1
+        self._last_query_table = None
+        self._replace_results_table(COLUMNS, rows)
+        self._last_result_columns, self._last_result_rows = COLUMNS, rows
+        self._last_result_row_count = len(rows)
+        self.notify(f"Indexes of {table.name}")
+
+    def show_schema(self, table, sql):
+        if sql:
+            self.push_screen(SchemaScreen(sql, title=table.name))
+        else:
+            self.notify("Only for MySQL, MariaDB and SQLite", severity="warning")
+
+    default_keys = DefaultKeymapProvider._build_action_keys
+    default_actions = TreeOnTableState._setup_actions
+    default_footer = TreeOnTableState.get_display_bindings
+
+    def keys(self):
+        return default_keys(self) + [ActionKeyDef(key, name, "tree") for name, (key, _) in DETAILS.items()]
+
+    def actions(self):
+        default_actions(self)
+        for name, (_, label) in DETAILS.items():
+            self.allows(name, label=label)
+
+    def footer(self, app):
+        left, right = default_footer(self, app)
+        added = [DisplayBinding(key=resolve_display_key(name) or key, label=label, action=name)
+                 for name, (key, label) in DETAILS.items()]
+        return left[:2] + added + left[2:], right
+
+    DefaultKeymapProvider._build_action_keys = keys
+    TreeOnTableState._setup_actions = actions
+    TreeOnTableState.get_display_bindings = footer
+    TreeMixin.action_table_indexes = on_table(read_indexes, show_indexes)
+    TreeMixin.action_table_schema = on_table(read_schema, show_schema)
+
+
+def run_commands_first():
+    import atexit
+    import json
+    import os
+    import re
+    import signal
+    import subprocess
+    import tempfile
+    import threading
+    import time
+    from pathlib import Path
+
+    from sqlit.core.connection_manager import ConnectionManager, ConnectionTestResult
+    from sqlit.domains.connections.app.session import ConnectionSession
+    from sqlit.domains.connections.ui.mixins.connection import ConnectionMixin
+    from sqlit.domains.query.ui.mixins.query_execution import QueryExecutionMixin
+    from sqlit.domains.query.ui.mixins.query_results import QueryResultsMixin
+    from sqlit.shared.core.store import CONFIG_DIR
+    from sqlit.shared.ui.screens.confirm import ConfirmScreen
+
+    TIMEOUT = 60  # seconds
+    LOCAL = ("localhost", "127.0.0.1", "::1")
+    CONNECTION_ERROR = re.compile(r"\((2003|2006|2013|2055),|lost connection|can't connect|connection (refused|reset)", re.I)
+    running = {}  # port: (connection name, process)
+    users = {}  # (port, connection name): how many sessions use it
+    lock = threading.RLock()
+
+    def command_for(name):
+        try:
+            return json.loads((CONFIG_DIR / "commands.json").read_text()).get(name)
+        except FileNotFoundError:
+            return None
+        except (ValueError, AttributeError) as error:
+            raise RuntimeError(f"Can't read commands.json: {error}") from error
+
+    # Look the port up instead of connecting to it, which the database would count as a failed login
+    def listening(port):
+        lines = [line.split() for file in ("/proc/net/tcp", "/proc/net/tcp6") if os.path.exists(file)
+                 for line in Path(file).read_text().splitlines()[1:]]
+        return any(line[3] == "0A" and int(line[1].rsplit(":", 1)[1], 16) == port for line in lines)
+
+    # The command runs in a group of its own, so this also stops what it started. SIGINT is
+    # Ctrl+C, the only one of these that makes the AWS plugin end its session as well.
+    def stop(process):
+        try:
+            for sign in (signal.SIGINT, signal.SIGTERM, signal.SIGKILL):
+                os.killpg(process.pid, sign)
+                for _ in range(30):
+                    process.poll()
+                    os.killpg(process.pid, 0)  # fails once they have all ended
+                    time.sleep(0.1)
+        except ProcessLookupError:
+            pass
+
+    def stop_all():
+        for _, process in running.values():
+            stop(process)
+        running.clear()
+
+    # Done when the port opens or the command finishes, whichever comes first
+    def start(command, port):
+        with tempfile.TemporaryFile("w+") as output:
+            process = subprocess.Popen(command, shell=True, start_new_session=True,
+                                       stdin=subprocess.DEVNULL, stdout=output, stderr=output)
+            deadline = time.monotonic() + TIMEOUT
+            while process.poll() is None and not (port and listening(port)):
+                if time.monotonic() > deadline:
+                    stop(process)
+                    raise RuntimeError(f"The command wasn't ready after {TIMEOUT} seconds")
+                time.sleep(0.1)
+            if process.poll():
+                output.seek(0)
+                raise RuntimeError(f"The command failed: {output.read().strip()[-500:] or process.returncode}")
+            return process
+
+    def local_port(config):
+        endpoint = config.tcp_endpoint
+        return int(endpoint.port or 0) if endpoint and endpoint.host in LOCAL else 0
+
+    def add_user(config, number):
+        key = (local_port(config), config.name)
+        users[key] = users.get(key, 0) + number
+        return users[key]
+
+    # sqlit closes the old session in the background while it opens the next one, so only
+    # stop the command once no session uses it
+    def release(config):
+        with lock:
+            if add_user(config, -1) <= 0:
+                forget(config)
+
+    def prepare(config, number=0):
+        port = local_port(config)
+        with lock:
+            add_user(config, number)
+            command = command_for(config.name)
+            if not command:
+                return
+            name, process = running.get(port, (None, None))
+            if process and (name != config.name or process.poll() is not None):
+                stop(process)  # another connection's tunnel, or one that has ended
+                del running[port]
+            if port and listening(port):
+                return
+            process = start(command, port)
+            if process.poll() is None:
+                running[port] = (config.name, process)
+
+    def forget(config):
+        with lock:
+            name, process = running.get(local_port(config), (None, None))
+            if name == config.name:
+                stop(process)
+                del running[local_port(config)]
+
+    def has_tunnel(config):
+        try:
+            return bool(config and local_port(config) and command_for(config.name))
+        except RuntimeError:
+            return False
+
+    # Reconnect in the background and keep the query and sidebar as they are
+    def reconnect(app, then):
+        session = app._session
+        if session is None or getattr(app, "_reconnecting", False):
+            return
+        app._reconnecting = True
+        app.notify(f"Reconnecting to {session.config.name}...")
+
+        def work():
+            error = None
+            try:
+                forget(session.config)
+                session.switch_database(session.config.tcp_endpoint.database)
+            except Exception as problem:
+                error = problem
+            app.call_from_thread(done, error)
+
+        def done(error):
+            app._reconnecting = False
+            if app._session is not session:  # connected to something else meanwhile
+                return
+            if error:
+                app.notify(f"Couldn't reconnect: {error}", severity="error")
+                return
+            app.current_config, app.current_connection = session.config, session.connection
+            app.notify(f"Reconnected to {session.config.name}")
+            then()
+
+        app.run_worker(work, thread=True, group="reconnect")
+
+    def offer(app, detail, label, then=lambda: None):
+        app.push_screen(ConfirmScreen(f"{app.current_config.name} is disconnected", detail, yes_label=label),
+                        lambda yes: reconnect(app, then) if yes else None)
+
+    default_confirm = QueryExecutionMixin._maybe_confirm_query
+    default_error = QueryResultsMixin._display_query_error
+
+    # Every query passes here before it runs
+    def confirm(self, query, proceed):
+        config = self.current_config
+        if not has_tunnel(config) or listening(local_port(config)):
+            default_confirm(self, query, proceed)
+        elif getattr(self, "_reconnecting", False):
+            self.notify("Still reconnecting")
+        elif self.in_transaction:
+            self._reset_transaction_executor()
+            offer(self, "The tunnel closed during a transaction. Its uncommitted changes are lost.", "Reconnect")
+        else:
+            offer(self, "The tunnel has closed, probably for being idle.", "Reconnect and run the query",
+                  lambda: default_confirm(self, query, proceed))
+
+    # The tunnel can also hang with its port still open. The query may have run, so don't repeat it.
+    def show_error(self, message):
+        default_error(self, message)
+        if CONNECTION_ERROR.search(message) and has_tunnel(self.current_config):
+            self._reset_transaction_executor()
+            offer(self, "The connection was lost. If the query changes data, check whether it ran "
+                        "before running it again.", "Reconnect")
+
+    default_create = ConnectionSession.create.__func__
+    default_switch = ConnectionSession.switch_database
+    default_close = ConnectionSession.close
+    default_disconnect = ConnectionMixin._disconnect_silent
+    default_test = ConnectionManager.test_connection
+
+    def create(cls, config, *args, **kwargs):
+        try:
+            prepare(config, 1)
+            session = default_create(cls, config, *args, **kwargs)
+        except BaseException:
+            release(config)
+            raise
+        session._command_config = config
+        return session
+
+    def close(self):
+        default_close(self)
+        config, self._command_config = getattr(self, "_command_config", None), None
+        if config:
+            release(config)
+
+    # sqlit closes the session in a worker, which opening another connection cancels
+    def disconnect(self):
+        session, self._session = self._session, None
+        default_disconnect(self)
+        if session:
+            threading.Thread(target=session.close).start()
+
+    # sqlit also reconnects with this
+    def switch(self, database):
+        prepare(self.config)
+        try:
+            default_switch(self, database)
+        except BaseException:
+            if self.is_closed:  # disconnected while reconnecting
+                forget(self.config)
+            raise
+
+    def test(self, config):
+        started = time.perf_counter()
+        try:
+            prepare(config, 1)
+            return default_test(self, config)
+        except Exception as error:
+            return ConnectionTestResult(ok=False, error=error, elapsed_seconds=time.perf_counter() - started)
+        finally:
+            release(config)
+
+    ConnectionSession.create = classmethod(create)
+    ConnectionSession.switch_database = switch
+    ConnectionSession.close = close
+    ConnectionMixin._disconnect_silent = disconnect
+    ConnectionManager.test_connection = test
+    QueryExecutionMixin._maybe_confirm_query = confirm
+    QueryResultsMixin._display_query_error = show_error
+    atexit.register(stop_all)
+
+
+if __name__ == "__main__":
+    from sqlit.cli import main
+
+    for change in (hide_query_hints, colour_queries, add_table_details, run_commands_first):
+        try:
+            change()
+        except (ImportError, AttributeError) as error:
+            print(f"sqlit: {change.__name__} skipped, sqlit has changed: {error}", file=sys.stderr)
+    sys.exit(main())

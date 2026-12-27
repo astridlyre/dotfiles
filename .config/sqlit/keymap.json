@@ -1,0 +1,14 @@
+{
+  "keymap": {
+    "action_keys": {
+      "query_insert": {
+        "exit_insert_mode": ["escape", "ctrl+c"],
+        "copy_selection": null
+      },
+      "autocomplete": {
+        "autocomplete_close": ["escape", "ctrl+c"]
+      }
+    },
+    "leader_commands": {}
+  }
+}

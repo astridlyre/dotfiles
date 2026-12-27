@@ -37,7 +37,7 @@ local autostart    = {
 	"swaybg -c E6E4DF",
 	"foot --server",
 	"dunst",
-	"/usr/lib/polkit-gnome-authentication-agent-1",
+	"systemctl --user start hyprpolkitagent",
 	"waybar",
 	"hyprctl setcursor catppuccin-latte-dark-cursors 28",
 	"hypridle",
@@ -485,6 +485,10 @@ each({
 	{ mainMod .. " + M", "Beekeeper Studio (databases)", function()
 		jump("beekeeper",
 			"beekeeper-studio --enable-features=WaylandWindowDecorations --ozone-platform=wayland")
+	end },
+	{ mainMod .. " + S", "sqlit (databases)", function()
+		-- The full path, to get the script in .bin and not /usr/bin/sqlit
+		jump("sqlit", terminal .. " --app-id=sqlit ~/.local/bin/sqlit")
 	end },
 	{ mainMod .. " + SHIFT + period", "Notification: go to it", jump_to_notification },
 }, function(bind)
