@@ -187,6 +187,7 @@ each({
 	{ mainMod .. " + Return",        "Terminal",                              hl.dsp.exec_cmd(terminal) },
 	{ mainMod .. " + Q",             "Close window",                          hl.dsp.window.close() },
 	{ mainMod .. " + T",             "Float or tile window",                  hl.dsp.window.float({ action = "toggle" }) },
+	{ mainMod .. " + SHIFT + T",     "Split side by side or stacked",         hl.dsp.layout("togglesplit") },
 	{ mainMod .. " + R",             "Run a command",                         hl.dsp.exec_cmd(menu) },
 	{ mainMod .. " + N",             "Network",                               hl.dsp.exec_cmd("pkill -x rofi; while pgrep -x rofi >/dev/null; do sleep 0.02; done; networkmanager_dmenu") },
 	{ mainMod .. " + E",             "Files",                                 hl.dsp.exec_cmd(file_manager) },
