@@ -1,108 +1,173 @@
 # Deepwhite for yazi
-# Deepwhite rule: text stays dark; state is shown with background tints.
-#   bg #FAF2EB  fg #1A1918  surface #E6E4DF  muted #B3B1AD  subdued #807E79
-#   tints: blue #D4D4FA  green #D4FAD4  red #FAD4D4  yellow #FAEBC8
+# Greys carry the layout; colour is saved for state.
+#   bg #FAF2EB  surface #E6E4DF  quiet fill #D1D0CD  lines #B3B1AD
+#   text #1A1918  secondary #595855  subdued #807E79
+#   orange #F27900      the folder you are in (parent pane), used nowhere else
+#   blue tint #D4D4FA   the row under the cursor
+#   solid blue #0000A6  marked files, search hits, keys to press
+#   green #006000 copied   red #AA0000 cut, errors
 # Anything not set here keeps yazi's default.
 
+[app]
+overall = { bg = "#FAF2EB" }
+
 [mgr]
-cwd            = { fg = "#807E79" }
-find_keyword   = { fg = "#1A1918", bg = "#FAEBC8", bold = true }
-find_position  = { fg = "#807E79", italic = true }
+cwd = { fg = "#1A1918", bold = true }
+find_keyword = { fg = "#FAF2EB", bg = "#0000A6" }
+find_position = { fg = "#0000A6", bold = true, italic = true }
 symlink_target = { fg = "#807E79", italic = true }
 
 # The thin bar at the left edge of marked files
-marker_copied   = { fg = "#006000", bg = "#006000" }
-marker_cut      = { fg = "#AA0000", bg = "#AA0000" }
-marker_marked   = { fg = "#0000A6", bg = "#0000A6" }
+marker_copied = { fg = "#006000", bg = "#006000" }
+marker_cut = { fg = "#AA0000", bg = "#AA0000" }
+marker_marked = { fg = "#D4D4FA", bg = "#D4D4FA" }
 marker_selected = { fg = "#0000A6", bg = "#0000A6" }
 
-count_copied   = { fg = "#1A1918", bg = "#D4FAD4" }
-count_cut      = { fg = "#1A1918", bg = "#FAD4D4" }
-count_selected = { fg = "#1A1918", bg = "#D4D4FA" }
+count_copied = { fg = "#FAF2EB", bg = "#006000", bold = true }
+count_cut = { fg = "#FAF2EB", bg = "#AA0000", bold = true }
+count_selected = { fg = "#FAF2EB", bg = "#0000A6", bold = true }
 
-border_style  = { fg = "#B3B1AD" }
+border_style = { fg = "#D1D0CD" }
+border_symbol = "│"
 syntect_theme = "/home/ml/.config/yazi/deepwhite.tmTheme"
 
-[tabs]
-active   = { fg = "#1A1918", bg = "#D4D4FA", bold = true }
-inactive = { fg = "#807E79", bg = "#E6E4DF" }
-
-[mode]
-normal_main = { fg = "#1A1918", bg = "#D4D4FA", bold = true }
-normal_alt  = { fg = "#1A1918", bg = "#E6E4DF" }
-select_main = { fg = "#1A1918", bg = "#FAEBC8", bold = true }
-select_alt  = { fg = "#1A1918", bg = "#E6E4DF" }
-unset_main  = { fg = "#1A1918", bg = "#FAD4D4", bold = true }
-unset_alt   = { fg = "#1A1918", bg = "#E6E4DF" }
-
 [indicator]
-parent  = { fg = "#1A1918", bg = "#E6E4DF" }
+parent = { fg = "#1A1918", bg = "#F27900", bold = true }
 current = { fg = "#1A1918", bg = "#D4D4FA" }
 preview = { fg = "#1A1918", bg = "#E6E4DF" }
+padding = { open = "█", close = "█" }
+
+[tabs]
+active = { fg = "#1A1918", bg = "#D1D0CD", bold = true }
+inactive = { fg = "#595855", bg = "#E6E4DF" }
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+[mode]
+normal_main = { fg = "#1A1918", bg = "#D1D0CD", bold = true }
+normal_alt = { fg = "#595855", bg = "#E6E4DF" }
+select_main = { fg = "#FAF2EB", bg = "#0000A6", bold = true }
+select_alt = { fg = "#0000A6", bg = "#D4D4FA" }
+unset_main = { fg = "#FAF2EB", bg = "#0000A6", bold = true }
+unset_alt = { fg = "#0000A6", bg = "#D4D4FA" }
 
 [status]
-perm_sep        = { fg = "#B3B1AD" }
-perm_type       = { fg = "#0000A6" }
-perm_read       = { fg = "#694E00" }
-perm_write      = { fg = "#AA0000" }
-perm_exec       = { fg = "#006000" }
-progress_label  = { fg = "#1A1918", bold = true }
-progress_normal = { fg = "#0000A6", bg = "#E6E4DF" }
-progress_error  = { fg = "#AA0000", bg = "#E6E4DF" }
+overall = { fg = "#1A1918" }
+perm_sep = { fg = "#807E79" }
+perm_type = { fg = "#0000A6" }
+perm_read = { fg = "#694E00" }
+perm_write = { fg = "#AA0000" }
+perm_exec = { fg = "#006000" }
+# Tinted bars, so the label is readable on both the filled and the empty part
+progress_label = { fg = "#1A1918", bold = true }
+progress_normal = { fg = "#D4D4FA", bg = "#E6E4DF" }
+progress_error = { fg = "#FAD4D4", bg = "#E6E4DF" }
 
 [which]
-border          = { fg = "#B3B1AD" }
-mask            = { bg = "#FAF2EB" }
-cand            = { fg = "#0000A6", bold = true }
-rest            = { fg = "#807E79" }
-desc            = { fg = "#1A1918" }
-separator_style = { fg = "#B3B1AD" }
+border = { fg = "#B3B1AD" }
+mask = { bg = "#FAF2EB" }
+cand = { fg = "#0000A6", bold = true }
+rest = { fg = "#0000A6", italic = true }
+desc = { fg = "#595855" }
+separator = " "
+separator_style = {}
+cols = 3
 
 [confirm]
-border  = { fg = "#B3B1AD" }
-title   = { fg = "#1A1918", bold = true }
-btn_yes = { fg = "#1A1918", bg = "#D4D4FA" }
+border = { fg = "#B3B1AD" }
+title = { fg = "#807E79", bold = true }
+body = { fg = "#1A1918", bold = true }
+list = { fg = "#1A1918" }
+btn_yes = { fg = "#FAF2EB", bg = "#1A1918", bold = true }
+btn_no = { fg = "#595855", bg = "#E6E4DF" }
 
 [spot]
-border   = { fg = "#B3B1AD" }
-title    = { fg = "#1A1918", bold = true }
-tbl_col  = { fg = "#0000A6" }
+border = { fg = "#B3B1AD" }
+title = { fg = "#807E79", bold = true }
+tbl_col = { fg = "#595855" }
 tbl_cell = { fg = "#1A1918", bg = "#D4D4FA" }
 
 [notify]
-title_info  = { fg = "#006000" }
-title_warn  = { fg = "#694E00" }
+title_info = { fg = "#0000A6" }
+title_warn = { fg = "#694E00" }
 title_error = { fg = "#AA0000" }
 
 [pick]
 border = { fg = "#B3B1AD" }
-active = { fg = "#1A1918", bg = "#D4D4FA", bold = true }
+active = { fg = "#1A1918", bg = "#D4D4FA" }
+inactive = { fg = "#595855" }
 
 [input]
-border   = { fg = "#B3B1AD" }
-selected = { fg = "#1A1918", bg = "#D4D4FA" }
+border = { fg = "#B3B1AD" }
+title = { fg = "#807E79", bold = true }
+value = { fg = "#1A1918" }
+selected = { bg = "#D4D4FA" }
 
 [cmp]
 border = { fg = "#B3B1AD" }
 active = { fg = "#1A1918", bg = "#D4D4FA" }
+inactive = { fg = "#595855" }
 
 [tasks]
-border  = { fg = "#B3B1AD" }
-hovered = { fg = "#1A1918", bg = "#D4D4FA", bold = true }
+border = { fg = "#B3B1AD" }
+title = { fg = "#807E79", bold = true }
+hovered = { fg = "#1A1918", bg = "#D4D4FA" }
 
 [help]
-border  = { fg = "#B3B1AD" }
-chord   = { fg = "#0000A6" }
-hovered = { fg = "#1A1918", bg = "#D4D4FA", bold = true }
+border = { fg = "#B3B1AD" }
+chord = { fg = "#0000A6", bold = true }
+action = { fg = "#595855" }
+hovered = { bg = "#D4D4FA" }
 
-# File names: no colour coding. Folders are bold, problems get a red tint.
+# Folders are darker than files. Broken links get a red tint.
 [filetype]
 rules = [
-	{ mime = "vfs/{absent,stale}", fg = "#807E79" },
-	{ url = "*", is = "orphan", bg = "#FAD4D4" },
-	{ url = "*", is = "dummy",  bg = "#FAD4D4" },
-	{ url = "*/", is = "dummy", bg = "#FAD4D4" },
-	{ url = "*", is = "exec",   fg = "#006000" },
-	{ url = "*/", fg = "#1A1918", bold = true },
-	{ url = "*",  fg = "#1A1918" },
+  { mime = "vfs/{absent,stale}", fg = "#807E79" },
+  { mime = "inode/empty", fg = "#807E79" },
+
+  { url = "*", is = "orphan", bg = "#FAD4D4" },
+  { url = "*", is = "dummy", bg = "#FAD4D4" },
+  { url = "*/", is = "dummy", bg = "#FAD4D4" },
+  { url = "*", is = "link", fg = "#005C5C" },
+  { url = "*/", is = "link", fg = "#005C5C" },
+  { url = "*", is = "fifo", fg = "#8100C1" },
+  { url = "*", is = "sock", fg = "#8100C1" },
+
+  { url = "*/", fg = "#1A1918" },
+  { url = "*", is = "exec", fg = "#006000" },
+  { url = "*", fg = "#595855" },
+]
+
+# yazi's own glyphs in Deepwhite colours. Icons for known file types
+# (files, exts) are not listed here and keep yazi's colours.
+[icon]
+dirs = [
+  { name = ".config", text = "", fg = "#0000A6" },
+  { name = ".git", text = "", fg = "#0000A6" },
+  { name = ".github", text = "", fg = "#0000A6" },
+  { name = ".npm", text = "", fg = "#0000A6" },
+  { name = "Desktop", text = "", fg = "#0000A6" },
+  { name = "Development", text = "", fg = "#0000A6" },
+  { name = "Documents", text = "", fg = "#0000A6" },
+  { name = "Downloads", text = "", fg = "#0000A6" },
+  { name = "Library", text = "", fg = "#0000A6" },
+  { name = "Movies", text = "", fg = "#0000A6" },
+  { name = "Music", text = "", fg = "#0000A6" },
+  { name = "Pictures", text = "", fg = "#0000A6" },
+  { name = "Public", text = "", fg = "#0000A6" },
+  { name = "Videos", text = "", fg = "#0000A6" },
+]
+conds = [
+  { if = "orphan", text = "", fg = "#AA0000" },
+  { if = "link", text = "", fg = "#005C5C" },
+  { if = "block", text = "", fg = "#1A1918" },
+  { if = "char", text = "", fg = "#1A1918" },
+  { if = "fifo", text = "", fg = "#8100C1" },
+  { if = "sock", text = "", fg = "#8100C1" },
+  { if = "sticky", text = "", fg = "#1A1918" },
+  { if = "dummy", text = "", fg = "#AA0000" },
+  { if = "dir & hovered", text = "", fg = "#0000A6" },
+  { if = "dir", text = "", fg = "#0000A6" },
+  { if = "exec", text = "", fg = "#006000" },
+  { if = "!dir", text = "", fg = "#595855" },
 ]
