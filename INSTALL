@@ -28,7 +28,7 @@ DRY=0
 DIRS=(.bashrc.d .bin)
 
 # Files linked one by one, so that programs can keep their own files next to them
-FILES=(.Xresources .bash_logout .bash_profile .bashrc .inputrc)
+FILES=(.bash_logout .bash_profile .bashrc .inputrc)
 SERVER_FILES=(.bash_logout .bashrc .inputrc)
 
 # Never adopted, because the repo is published

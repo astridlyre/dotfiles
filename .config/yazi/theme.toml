@@ -1,5 +1,5 @@
 # Deepwhite for yazi
-# Greys carry the layout; colour is saved for state.
+# Greys carry the layout; colour is saved for state and file types.
 #   bg #FAF2EB  surface #E6E4DF  quiet fill #D1D0CD  lines #B3B1AD
 #   text #1A1918  secondary #595855  subdued #807E79
 #   orange #F27900      the folder you are in (parent pane), used nowhere else
@@ -33,8 +33,9 @@ syntect_theme = "/home/ml/.config/yazi/deepwhite.tmTheme"
 
 [indicator]
 parent = { fg = "#1A1918", bg = "#F27900", bold = true }
-current = { fg = "#1A1918", bg = "#D4D4FA" }
-preview = { fg = "#1A1918", bg = "#E6E4DF" }
+# No fg, so these rows keep the colour of the file type
+current = { bg = "#D4D4FA" }
+preview = { bg = "#E6E4DF" }
 padding = { open = "█", close = "█" }
 
 [tabs]
@@ -119,55 +120,51 @@ chord = { fg = "#0000A6", bold = true }
 action = { fg = "#595855" }
 hovered = { bg = "#D4D4FA" }
 
-# Folders are darker than files. Broken links get a red tint.
+# File names use the same colours as ~/.config/eza/theme.yml, and the lists of
+# names and extensions come from eza 0.23.5. Source and documents stay plain.
+# init.lua gives the icons the colour of the name. The first match wins.
 [filetype]
 rules = [
   { mime = "vfs/{absent,stale}", fg = "#807E79" },
-  { mime = "inode/empty", fg = "#807E79" },
 
-  { url = "*", is = "orphan", bg = "#FAD4D4" },
+  # Broken links and unreadable files
+  { url = "*", is = "orphan", fg = "#1A1918", bg = "#FAD4D4" },
   { url = "*", is = "dummy", bg = "#FAD4D4" },
   { url = "*/", is = "dummy", bg = "#FAD4D4" },
+
+  # Kinds
   { url = "*", is = "link", fg = "#005C5C" },
   { url = "*/", is = "link", fg = "#005C5C" },
-  { url = "*", is = "fifo", fg = "#8100C1" },
-  { url = "*", is = "sock", fg = "#8100C1" },
+  { url = "*/", fg = "#0000A6", bold = true },
+  { url = "*", is = "block", fg = "#694E00" },
+  { url = "*", is = "char", fg = "#694E00" },
+  { url = "*", is = "fifo", fg = "#694E00" },
+  { url = "*", is = "sock", fg = "#694E00" },
+  { url = "*", is = "exec", fg = "#006000", bold = true },
 
-  { url = "*/", fg = "#1A1918" },
-  { url = "*", is = "exec", fg = "#006000" },
-  { url = "*", fg = "#595855" },
-]
+  # Build files and READMEs. eza also underlines these; here the line would
+  # run across the whole pane.
+  { url = "**/readme*", fg = "#1A1918", bold = true },
+  { url = '\s**/{Brewfile,bsconfig.json,BUILD,BUILD.bazel,build.gradle,build.sbt,build.xml,Cargo.toml,CMakeLists.txt,composer.json,configure,Containerfile,Dockerfile,Earthfile,flake.nix,Gemfile,GNUmakefile,Gruntfile.coffee,Gruntfile.js,jsconfig.json,Justfile,justfile,Makefile,makefile,meson.build,mix.exs,package.json,Pipfile,PKGBUILD,Podfile,pom.xml,Procfile,pyproject.toml,Rakefile,RoboFile.php,SConstruct,tsconfig.json,Vagrantfile,webpack.config.cjs,webpack.config.js,WORKSPACE}', fg = "#1A1918", bold = true },
+  { url = "*.ninja", fg = "#1A1918", bold = true },
 
-# yazi's own glyphs in Deepwhite colours. Icons for known file types
-# (files, exts) are not listed here and keep yazi's colours.
-[icon]
-dirs = [
-  { name = ".config", text = "", fg = "#0000A6" },
-  { name = ".git", text = "", fg = "#0000A6" },
-  { name = ".github", text = "", fg = "#0000A6" },
-  { name = ".npm", text = "", fg = "#0000A6" },
-  { name = "Desktop", text = "", fg = "#0000A6" },
-  { name = "Development", text = "", fg = "#0000A6" },
-  { name = "Documents", text = "", fg = "#0000A6" },
-  { name = "Downloads", text = "", fg = "#0000A6" },
-  { name = "Library", text = "", fg = "#0000A6" },
-  { name = "Movies", text = "", fg = "#0000A6" },
-  { name = "Music", text = "", fg = "#0000A6" },
-  { name = "Pictures", text = "", fg = "#0000A6" },
-  { name = "Public", text = "", fg = "#0000A6" },
-  { name = "Videos", text = "", fg = "#0000A6" },
-]
-conds = [
-  { if = "orphan", text = "", fg = "#AA0000" },
-  { if = "link", text = "", fg = "#005C5C" },
-  { if = "block", text = "", fg = "#1A1918" },
-  { if = "char", text = "", fg = "#1A1918" },
-  { if = "fifo", text = "", fg = "#8100C1" },
-  { if = "sock", text = "", fg = "#8100C1" },
-  { if = "sticky", text = "", fg = "#1A1918" },
-  { if = "dummy", text = "", fg = "#AA0000" },
-  { if = "dir & hovered", text = "", fg = "#0000A6" },
-  { if = "dir", text = "", fg = "#0000A6" },
-  { if = "exec", text = "", fg = "#006000" },
-  { if = "!dir", text = "", fg = "#595855" },
+  # Keys, certificates, checksums
+  { url = '\s**/{id_dsa,id_ecdsa,id_ecdsa_sk,id_ed25519,id_ed25519_sk,id_rsa}', fg = "#006000" },
+  { url = "*.{age,asc,cer,crt,csr,gpg,kbx,md5,p12,pem,pfx,pgp,pub,sha1,sha224,sha256,sha384,sha512,sig,signature}", fg = "#006000" },
+
+  # Images and video
+  { url = "*.{arw,avi,avif,bmp,cbr,cbz,cr2,dvi,eps,flv,fodg,gif,h264,heic,heics,heif,ico,j2c,j2k,jfi,jfif,jif,jp2,jpe,jpeg,jpf,jpg,jpx,jxl,kra,krz,m2ts,m2v,m4v,mkv,mov,mp4,mpeg,mpg,nef,odg,ogm,ogv,orf,pbm,pgm,png,pnm,ppm,ps,psd,pxm,qoi,raw,svg,tif,tiff,video,vob,webm,webp,wmv,xcf,xpm}", fg = "#8100C1" },
+
+  # Music
+  { url = "*.{aac,m4a,mka,mp2,mp3,ogg,opus,wma}", fg = "#005C5C" },
+  { url = "*.{aif,aifc,aiff,alac,ape,flac,pcm,wav,wv}", fg = "#005C5C" },
+
+  # Archives and disk images
+  { url = "*.{7z,ar,arj,br,bz,bz2,bz3,cpio,deb,dmg,gz,iso,lz,lz4,lzh,lzma,lzo,phar,qcow,qcow2,rar,rpm,tar,taz,tbz,tbz2,tc,tgz,tlz,txz,tz,vdi,vhd,vhdx,vmdk,xz,z,zip,zst}", fg = "#AA0000" },
+
+  # Temporary and compiled files
+  { url = "*.{a,bak,bk,bkp,bundle,class,cma,cmi,cmo,cmx,crdownload,dll,download,dylib,elc,elf,fcbak,fcstd1,fdmdownload,ko,lib,o,obj,part,pyc,pyd,pyo,so,swn,swo,swp,tmp,zwc}", fg = "#807E79" },
+  { url = "**/{*~,#*#}", fg = "#807E79" },
+
+  { url = "*", fg = "#1A1918" },
 ]
