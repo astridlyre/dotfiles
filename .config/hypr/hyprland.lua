@@ -487,10 +487,6 @@ each({
 		jump("beekeeper",
 			"beekeeper-studio --enable-features=WaylandWindowDecorations --ozone-platform=wayland")
 	end },
-	{ mainMod .. " + S", "sqlit (databases)", function()
-		-- The full path, to get the script in .bin and not /usr/bin/sqlit
-		jump("sqlit", terminal .. " --app-id=sqlit ~/.local/bin/sqlit")
-	end },
 	{ mainMod .. " + SHIFT + period", "Notification: go to it", jump_to_notification },
 }, function(bind)
 	hl.bind(bind[1], bind[3], { description = bind[2] })
