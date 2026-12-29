@@ -619,6 +619,13 @@ each({
 		size = rule_size(sizes.medium),
 	},
 	{
+		-- Ardour draws right up to the corners, with its own old GTK2 running under XWayland.
+		-- The class covers its dialogs and menus as well.
+		name = "square-ardour",
+		match = { class = "^([Aa]rdour.*)$" },
+		rounding = 0,
+	},
+	{
 		name           = "suppress-maximize",
 		match          = { class = ".*" },
 		suppress_event = "maximize",
