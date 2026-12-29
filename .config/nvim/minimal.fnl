@@ -32,40 +32,57 @@
 ;; Don't run a project's own .nvim.lua
 (set vim.o.exrc false)
 
+;; Inside nvsql
+(when vim.g.nvsql
+  (set vim.g.sql_type_default :mysql)
+  (set vim.o.autocomplete true)
+  (set vim.o.complete :o)
+  ;; The first name is selected: ctrl+y accepts it
+  (set vim.o.completeopt "menuone,noinsert")
+  ;; Enter stays a new line: ctrl+x ctrl+z closes the menu and keeps the text
+  (vim.keymap.set :i :<cr>
+                  #(if (= (vim.fn.pumvisible) 1) :<c-x><c-z><cr> :<cr>)
+                  {:expr true})
+  ;; nvsql has a status bar; these two can cause "Press ENTER" prompts
+  (set vim.o.ruler false)
+  (set vim.o.showcmd false)
+  (set vim.o.fillchars "eob: ")
+  ;; Queries can have long lines
+  (set vim.o.synmaxcol 1000))
+
 ;; The real colour scheme if it can be found, otherwise its main colours. Claude Code's
 ;; sandbox, for one, doesn't show ~/projects/deepwhite.nvim.
-(local fallback
-       {:Normal {:fg "#1a1918" :bg "#faf2eb"}
-        :NormalFloat {:fg "#1a1918" :bg "#e6e4df"}
-        :Visual {:bg "#d4d4fa"}
-        :Search {:fg "#1a1918" :bg "#faebc8"}
-        :IncSearch {:fg "#1a1918" :bg "#d4d4fa"}
-        :CurSearch {:fg "#1a1918" :bg "#d4d4fa" :bold true}
-        :CursorLine {:bg "#f3ebe4"}
-        :Comment {:fg "#807e79" :italic true}
-        :NonText {:fg "#b3b1ad"}
-        :Whitespace {:fg "#b3b1ad"}
-        :Title {:fg "#1a1918" :bold true}
-        :Constant {:fg "#1a1918"}
-        :String {:fg "#1a1918" :bg "#efede6"}
-        :Identifier {:fg "#1a1918"}
-        :Function {:fg "#1a1918" :bold true}
-        :Statement {:fg "#1a1918"}
-        :Type {:fg "#1a1918"}
-        :Special {:fg "#1a1918"}
-        :PreProc {:fg "#1a1918"}
-        :Underlined {:fg "#0000a6" :underline true}
-        :Directory {:fg "#0000a6"}
-        :Added {:fg "#006000"}
-        :Changed {:fg "#694e00"}
-        :Removed {:fg "#aa0000"}
-        :ErrorMsg {:fg "#aa0000"}
-        :WarningMsg {:fg "#694e00"}
-        :ModeMsg {:fg "#595855"}
-        :MatchParen {:bg "#d4d4fa" :bold true}
-        :SpellBad {:undercurl true :sp "#aa0000"}
-        :Pmenu {:fg "#1a1918" :bg "#e6e4df"}
-        :PmenuSel {:fg "#1a1918" :bg "#d4d4fa"}})
+(local fallback {:Normal {:fg "#1a1918" :bg "#faf2eb"}
+                 :NormalFloat {:fg "#1a1918" :bg "#e6e4df"}
+                 :Visual {:bg "#d4d4fa"}
+                 :Search {:fg "#1a1918" :bg "#faebc8"}
+                 :IncSearch {:fg "#1a1918" :bg "#d4d4fa"}
+                 :CurSearch {:fg "#1a1918" :bg "#d4d4fa" :bold true}
+                 :CursorLine {:bg "#f3ebe4"}
+                 :Comment {:fg "#807e79" :italic true}
+                 :NonText {:fg "#b3b1ad"}
+                 :Whitespace {:fg "#b3b1ad"}
+                 :Title {:fg "#1a1918" :bold true}
+                 :Constant {:fg "#1a1918"}
+                 :String {:fg "#1a1918" :bg "#efede6"}
+                 :Identifier {:fg "#1a1918"}
+                 :Function {:fg "#1a1918" :bold true}
+                 :Statement {:fg "#1a1918"}
+                 :Type {:fg "#1a1918"}
+                 :Special {:fg "#1a1918"}
+                 :PreProc {:fg "#1a1918"}
+                 :Underlined {:fg "#0000a6" :underline true}
+                 :Directory {:fg "#0000a6"}
+                 :Added {:fg "#006000"}
+                 :Changed {:fg "#694e00"}
+                 :Removed {:fg "#aa0000"}
+                 :ErrorMsg {:fg "#aa0000"}
+                 :WarningMsg {:fg "#694e00"}
+                 :ModeMsg {:fg "#595855"}
+                 :MatchParen {:bg "#d4d4fa" :bold true}
+                 :SpellBad {:undercurl true :sp "#aa0000"}
+                 :Pmenu {:fg "#1a1918" :bg "#e6e4df"}
+                 :PmenuSel {:fg "#1a1918" :bg "#d4d4fa"}})
 
 (vim.opt.rtp:append (vim.fn.expand "~/projects/deepwhite.nvim"))
 
