@@ -85,7 +85,7 @@ export FZF_ALT_C_OPTS='--preview "eza -a -T -L 1 --color=always {}" --no-height'
 export UV_THREADPOOL_SIZE=64
 export PRETTIERD_DEFAULT_CONFIG=/home/ml/.prettierrc.json
 export NPM_PACKAGES="${HOME}/.npm-global"
-export MANPATH="${MANPATH-$(manpath)}:${NPM_PACKAGES}/share/man"
+export MANPATH="${MANPATH-$(manpath)}:${NPM_PACKAGES}/share/man:${HOME}/.local/share/man"
 export DICPATH=/usr/share/hunspell/
 export PGDATA=/var/lib/postgres/data
 export DOCKER_BUILDKIT=1
